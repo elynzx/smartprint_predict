@@ -61,11 +61,9 @@ export function InventoryPage() {
 
       <header className="inventory-header">
         <div>
-          <span className="availability-eyebrow">CATÁLOGO DE PLANTA</span>
-          <h1 className="text-[#17233D]">Gestión de Inventario</h1>
+          <h1 className="text-[#17233D]">Inventario</h1>
           <p className="muted text-[#75819A]">
-            Control físico de materiales de impresión, umbrales mínimos de
-            reposición y costos unitarios.
+            Seleccione un material para ver su detalle o registrar movimientos.
           </p>
         </div>
         <div className="inventory-actions">
@@ -74,7 +72,7 @@ export function InventoryPage() {
             className="btn-secondary"
             onClick={() => void handleExportCsv()}
           >
-            <span aria-hidden="true">↓</span> Exportar
+            <span aria-hidden="true">↓</span> Exportar Excel
           </button>
           {isAdmin && (
             <button

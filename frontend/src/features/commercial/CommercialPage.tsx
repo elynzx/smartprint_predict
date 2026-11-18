@@ -64,24 +64,18 @@ export function CommercialPage() {
     <div className="availability-view">
       <header className="availability-header">
         <div>
-          <span className="availability-eyebrow">
-            VISTA DE ASESORÍA COMERCIAL
-          </span>
-          <h1 className="text-[#17233D]">Factibilidad Comercial</h1>
+          <h1 className="text-[#17233D]">Disponibilidad de Materiales</h1>
           <p className="muted text-[#75819A]">
-            Consulta cualitativa en tiempo real sobre el estado de insumos para
-            cotizaciones y programación de órdenes de trabajo.
+            Verifique si hay stock antes de confirmar un pedido.
           </p>
         </div>
 
         <div className="availability-legend">
           <span className="legend-pill bg-[#E9FBF5] text-[#10B981]">
-            <i className="status-dot dot-good" /> Disponible: Apto para
-            programación de proyecto
+            <i className="status-dot dot-good" /> Disponible
           </span>
           <span className="legend-pill bg-[#FFF8E7] text-[#F59E0B]">
-            <i className="status-dot dot-warning" /> Stock Limitado: Requiere
-            confirmación de plazo con almacén
+            <i className="status-dot dot-warning" /> Stock Limitado
           </span>
         </div>
       </header>

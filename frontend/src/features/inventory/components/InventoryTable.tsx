@@ -70,7 +70,7 @@ export function InventoryTable({
           <input
             type="search"
             className="availability-search-input"
-            placeholder="Filtrar por código, nombre o categoría..."
+            placeholder="Buscar material..."
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}
             aria-label="Filtrar insumos"
@@ -244,15 +244,14 @@ export function InventoryTable({
                     className="btn-outline-primary"
                     onClick={() => onOpenEdit(selectedSupply)}
                   >
-                    Editar insumo
+                    ✎ Editar datos
                   </button>
                 )}
               </div>
             </>
           ) : (
             <div className="detail-empty">
-              Selecciona un insumo de la tabla para inspeccionar su estado y
-              métricas de cobertura física.
+              Seleccione un material de la tabla para ver su detalle.
             </div>
           )}
         </aside>

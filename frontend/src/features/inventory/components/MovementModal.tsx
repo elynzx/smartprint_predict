@@ -140,9 +140,16 @@ export function MovementModal({
             <span className="metric-label">Saldo proyectado</span>
             <strong
               className={
-                exceedsAvailableStock
+                exceedsAvailableStock ||
+                getSupplyStatus(Math.max(0, projectedStock), supply.stock_minimo) ===
+                  "Crítico"
                   ? "font-mono tabular-nums text-[#EF4444]"
-                  : "font-mono tabular-nums text-[#0F52BA]"
+                  : getSupplyStatus(
+                        Math.max(0, projectedStock),
+                        supply.stock_minimo,
+                      ) === "En Riesgo"
+                    ? "font-mono tabular-nums text-[#F59E0B]"
+                    : "font-mono tabular-nums text-[#10B981]"
               }
             >
               {exceedsAvailableStock
@@ -151,7 +158,14 @@ export function MovementModal({
             </strong>
           </div>
           <StatusBadge
-            status={getSupplyStatus(supply.stock_actual, supply.stock_minimo)}
+            status={
+              exceedsAvailableStock
+                ? "Crítico"
+                : getSupplyStatus(
+                    Math.max(0, projectedStock),
+                    supply.stock_minimo,
+                  )
+            }
           />
         </div>
 

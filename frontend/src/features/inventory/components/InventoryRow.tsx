@@ -66,18 +66,18 @@ export function InventoryRow({
           type="button"
           className="row-action-btn"
           onClick={() => onOpenMovement(supply)}
-          title="Registrar movimiento de Kardex"
+          title="Haga clic para anotar una entrada o salida de este material"
         >
-          ⇄ Kardex
+          ⇄ Entrada / Salida
         </button>
         {canEdit && (
           <button
             type="button"
             className="row-action-btn"
             onClick={() => onOpenEdit(supply)}
-            title="Editar insumo"
+            title="Haga clic para cambiar el nombre, precio o cantidad mínima"
           >
-            ✎
+            ✎ Editar
           </button>
         )}
       </td>

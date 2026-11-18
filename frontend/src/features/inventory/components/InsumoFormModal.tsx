@@ -148,7 +148,7 @@ export function InsumoFormModal({
     <Modal isOpen={isOpen} onClose={onClose} title={modalTitle}>
       <form onSubmit={handleSubmit}>
         <label>
-          Nombre del insumo
+          Nombre del material
           <input
             type="text"
             placeholder="Ej. Papel couché 150g - A3"
@@ -195,7 +195,7 @@ export function InsumoFormModal({
           </label>
 
           <label>
-            Unidad de medida
+            Unidad
             <select
               className="movimiento-select"
               value={formState.unidad}
@@ -214,10 +214,10 @@ export function InsumoFormModal({
         </div>
 
         <label>
-          Proveedor referencial
+          Proveedor
           <input
             type="text"
-            placeholder="Ej. Papelera Andina S.A. / Distribuidora Gráfica Peruana"
+            placeholder="Ej. Papelera Andina S.A."
             value={formState.proveedor ?? ""}
             onChange={(event) =>
               setFormState({
@@ -268,7 +268,7 @@ export function InsumoFormModal({
             />
           </label>
           <label>
-            Costo unitario (S/)
+            Precio unitario (S/)
             <input
               type="number"
               min="0"
