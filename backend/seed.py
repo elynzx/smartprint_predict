@@ -1,7 +1,7 @@
 import os
 import random
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 from passlib.context import CryptContext
 
@@ -19,8 +19,51 @@ def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
 
-def seed_database():
-    print("🌱 Inicializando poblamiento de base de datos...")
+SALIDA_MOTIVOS_POR_CATEGORIA: dict[str, list[tuple[str, str]]] = {
+    "Papel": [
+        ("Impresión de catálogos corporativos", "Lote verificado en guillotina"),
+        ("Tiraje de afiches publicitarios A3", "Despacho directo a prensa 1"),
+        ("Producción de folletos trípticos", "Papel acondicionado en taller"),
+        ("Impresión de memorias institucionales", "Orden prioritaria cliente"),
+        ("Tiraje de papelería comercial y sobres", "Entrega turno mañana"),
+    ],
+    "Tintas": [
+        ("Carga de tinteros para tiraje cuatricromía", "Control densitométrico OK"),
+        ("Impresión de portadas de alto cubrimiento", "Prensa offset 4 colores"),
+        ("Reposición en batería de entintado", "consumo continuo turno tarde"),
+        ("Tiraje de cajas plegadizas promocionales", "Ajuste de color aprobado"),
+    ],
+    "Planchas": [
+        ("Grabado de juego de planchas cuatricromía", "Filmación en equipo CTP"),
+        ("Cambio de matriz por desgaste en tiraje largo", "Prensa Heidelberg"),
+        ("Preparación de placas para orden urgente", "Calibración de registro"),
+    ],
+    "Químicos": [
+        ("Lavado de rodillos y mantillas fin de turno", "Mantenimiento preventivo"),
+        ("Limpieza profunda de batería de entintado", "Cambio de color en prensa"),
+        (
+            "Preparación de solución de fuente en prensa",
+            "Control de pH y conductividad",
+        ),
+    ],
+    "Otros": [
+        ("Acabado y protección de pliegos impresos", "Línea de barnizado y acabado"),
+        ("Reemplazo de mantilla en cuerpo impresor", "Mantenimiento programado"),
+        ("Insumos auxiliares para encuadernación", "Área de post-prensa"),
+    ],
+}
+
+ENTRADA_MOTIVOS: list[tuple[str, str]] = [
+    ("Ingreso por orden de compra programada", "Mercadería conforme según guía"),
+    ("Reposición parcial de seguridad", "Entrega verificada en recepción"),
+    ("Compra de abastecimiento quincenal", "Control de calidad aprobado"),
+    ("Recepción de pedido de urgencia", "Ingreso directo a anaquel principal"),
+]
+
+
+def seed_database() -> None:
+    random.seed(2026)
+    print("🌱 Inicializando poblamiento de base de datos con flujo realista...")
 
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
@@ -31,7 +74,7 @@ def seed_database():
         db.query(Usuario).delete()
         db.commit()
 
-        print("Creando usuarios base...")
+        print("1. Creando usuarios del sistema...")
         admin_user = Usuario(
             nombre="Carlos Méndez",
             email="admin@resep.pe",
@@ -46,6 +89,13 @@ def seed_database():
             rol=RolEnum.trabajador,
             activo=True,
         )
+        prensista_user = Usuario(
+            nombre="Miguel Rojas (Jefe de Prensa)",
+            email="prensa@resep.pe",
+            password_hash=get_password_hash("Prensa2026!"),
+            rol=RolEnum.trabajador,
+            activo=True,
+        )
         ventas_user = Usuario(
             nombre="Ana Torres (Ejecutiva de Ventas)",
             email="ventas@resep.pe",
@@ -53,142 +103,298 @@ def seed_database():
             rol=RolEnum.asesor_comercial,
             activo=True,
         )
-        db.add_all([admin_user, operario_user, ventas_user])
+        comercial_alias = Usuario(
+            nombre="Lucía Paredes (Asesoría Comercial)",
+            email="comercial@resep.pe",
+            password_hash=get_password_hash("Ventas2026!"),
+            rol=RolEnum.asesor_comercial,
+            activo=True,
+        )
+        db.add_all(
+            [
+                admin_user,
+                operario_user,
+                prensista_user,
+                ventas_user,
+                comercial_alias,
+            ]
+        )
         db.commit()
-        db.refresh(admin_user)
-        db.refresh(operario_user)
+        for usr in (admin_user, operario_user, prensista_user):
+            db.refresh(usr)
 
-        print("Creando catálogo de insumos de imprenta...")
-        insumos_data = [
+        print("2. Creando catálogo de 12 insumos de imprenta...")
+        insumos_spec = [
+            # Críticos (stock_actual < 60% de stock_minimo)
             {
                 "nombre": "Papel couché 150g - A3",
                 "unidad": "resmas",
                 "stock_minimo": 350,
+                "target_stock": 185,
                 "costo_unitario": 210.00,
                 "categoria": "Papel",
-                "base_daily_consumption": 18, 
+                "proveedor": "Papelera Andina S.A.",
+                "daily_rate": 16.0,
+                "restock_days": [14, 32, 48, 58],
             },
             {
-                "nombre": "Tinta negra offset",
+                "nombre": "Tinta negra offset intensa",
                 "unidad": "litros",
-                "stock_minimo": 20,
+                "stock_minimo": 24,
+                "target_stock": 11,
                 "costo_unitario": 45.00,
                 "categoria": "Tintas",
-                "base_daily_consumption": 2.5,
+                "proveedor": "Tintas & Pigmentos Gráficos SAC",
+                "daily_rate": 2.2,
+                "restock_days": [18, 38, 55],
             },
             {
-                "nombre": "Plancha offset CTP",
-                "unidad": "unidades",
-                "stock_minimo": 10,
-                "costo_unitario": 15.00,
-                "categoria": "Planchas",
-                "base_daily_consumption": 1.2,
+                "nombre": "Barniz UV brillante",
+                "unidad": "kg",
+                "stock_minimo": 30,
+                "target_stock": 14,
+                "costo_unitario": 62.00,
+                "categoria": "Otros",
+                "proveedor": "Insumos Offset Lima S.R.L.",
+                "daily_rate": 1.8,
+                "restock_days": [22, 46, 59],
             },
+            # En Riesgo / Revisión (60% <= stock_actual < 100% de stock_minimo)
             {
-                "nombre": "Papel bond 75g",
+                "nombre": "Papel bond 75g - A4",
                 "unidad": "resmas",
                 "stock_minimo": 300,
+                "target_stock": 235,
                 "costo_unitario": 120.00,
                 "categoria": "Papel",
-                "base_daily_consumption": 12,
+                "proveedor": "Papelera Andina S.A.",
+                "daily_rate": 12.5,
+                "restock_days": [15, 34, 51, 59],
             },
             {
-                "nombre": "Tinta cian offset",
+                "nombre": "Tinta cian offset proceso",
                 "unidad": "litros",
-                "stock_minimo": 15,
+                "stock_minimo": 18,
+                "target_stock": 13,
                 "costo_unitario": 48.00,
                 "categoria": "Tintas",
-                "base_daily_consumption": 1.8,
+                "proveedor": "Tintas & Pigmentos Gráficos SAC",
+                "daily_rate": 1.5,
+                "restock_days": [20, 42, 57],
             },
             {
-                "nombre": "Solvente base lavado",
+                "nombre": "Plancha térmica CTP 1030x770",
+                "unidad": "unidades",
+                "stock_minimo": 40,
+                "target_stock": 29,
+                "costo_unitario": 28.00,
+                "categoria": "Planchas",
+                "proveedor": "Distribuidora Gráfica Peruana",
+                "daily_rate": 3.2,
+                "restock_days": [16, 35, 53, 60],
+            },
+            {
+                "nombre": "Solvente ecológico de lavado",
                 "unidad": "litros",
                 "stock_minimo": 25,
+                "target_stock": 19,
                 "costo_unitario": 35.00,
                 "categoria": "Químicos",
-                "base_daily_consumption": 1.5,
+                "proveedor": "Química Industrial Gráfica S.A.",
+                "daily_rate": 1.4,
+                "restock_days": [24, 49, 58],
+            },
+            # Estables (stock_actual >= stock_minimo)
+            {
+                "nombre": "Cartulina folcote C12 - Pliego",
+                "unidad": "pliegos",
+                "stock_minimo": 500,
+                "target_stock": 680,
+                "costo_unitario": 3.80,
+                "categoria": "Papel",
+                "proveedor": "Papelera Andina S.A.",
+                "daily_rate": 28.0,
+                "restock_days": [12, 28, 44, 56, 60],
+            },
+            {
+                "nombre": "Tinta magenta offset proceso",
+                "unidad": "litros",
+                "stock_minimo": 15,
+                "target_stock": 22,
+                "costo_unitario": 48.50,
+                "categoria": "Tintas",
+                "proveedor": "Tintas & Pigmentos Gráficos SAC",
+                "daily_rate": 1.3,
+                "restock_days": [19, 41, 57, 60],
+            },
+            {
+                "nombre": "Tinta amarilla offset proceso",
+                "unidad": "litros",
+                "stock_minimo": 15,
+                "target_stock": 20,
+                "costo_unitario": 47.00,
+                "categoria": "Tintas",
+                "proveedor": "Tintas & Pigmentos Gráficos SAC",
+                "daily_rate": 1.2,
+                "restock_days": [21, 43, 59],
+            },
+            {
+                "nombre": "Solución de fuente concentrada",
+                "unidad": "litros",
+                "stock_minimo": 20,
+                "target_stock": 27,
+                "costo_unitario": 39.00,
+                "categoria": "Químicos",
+                "proveedor": "Química Industrial Gráfica S.A.",
+                "daily_rate": 1.1,
+                "restock_days": [25, 50, 59],
+            },
+            {
+                "nombre": "Mantilla compresible 4 capas",
+                "unidad": "unidades",
+                "stock_minimo": 8,
+                "target_stock": 12,
+                "costo_unitario": 185.00,
+                "categoria": "Otros",
+                "proveedor": "Distribuidora Gráfica Peruana",
+                "daily_rate": 0.4,
+                "restock_days": [30, 56],
             },
         ]
 
-        insumos_creados = []
-        for data in insumos_data:
-            base_cons = data.pop("base_daily_consumption")
-            insumo = Insumo(**data, stock_actual=0, activo=True)
+        now = datetime.now(UTC)
+        start_date = now - timedelta(days=60)
+        ot_counter = 4720
+        oc_counter = 101
+
+        for spec in insumos_spec:
+            insumo = Insumo(
+                nombre=spec["nombre"],
+                unidad=spec["unidad"],
+                stock_minimo=spec["stock_minimo"],
+                stock_actual=0,
+                costo_unitario=spec["costo_unitario"],
+                categoria=spec["categoria"],
+                activo=True,
+            )
             db.add(insumo)
             db.commit()
             db.refresh(insumo)
-            insumos_creados.append((insumo, base_cons))
 
-        print("Generando 60 días de historial de Kardex...")
-        now = datetime.now(timezone.utc)
-        start_date = now - timedelta(days=60)
-
-        for insumo, base_consumption in insumos_creados:
-            current_stock = 0
-
-            initial_stock = int(base_consumption * 45)  # 45 días de inventario inicial
-            mov_inicial = Movimiento(
-                insumo_id=insumo.id,
-                tipo=TipoMovimientoEnum.ENTRADA,
-                cantidad=initial_stock,
-                motivo="Inventario inicial de apertura de planta",
-                documento_referencia="INIV-2026-001",
-                observaciones="Carga masiva de inventario base",
-                fecha_operacion=start_date,
-                usuario_id=admin_user.id,
+            daily_rate = float(spec["daily_rate"])
+            target_stock = int(spec["target_stock"])
+            supplier_name = str(spec["proveedor"])
+            restock_days: list[int] = list(spec["restock_days"])
+            motivos_salida = SALIDA_MOTIVOS_POR_CATEGORIA.get(
+                insumo.categoria, SALIDA_MOTIVOS_POR_CATEGORIA["Otros"]
             )
-            db.add(mov_inicial)
-            current_stock += initial_stock
+
+            # 1) Planificamos las salidas de los 60 días primero para garantizar
+            #    que el saldo nunca sea negativo y termine exactamente en target_stock.
+            planned_salidas: list[tuple[int, int]] = []
+            for day_offset in range(1, 61):
+                day_dt = start_date + timedelta(days=day_offset)
+                is_sunday = day_dt.weekday() == 6
+                if is_sunday and day_offset % 3 != 0:
+                    continue
+                if daily_rate < 1.0 and day_offset % 3 != 0:
+                    continue
+
+                raw_qty = random.gauss(daily_rate, daily_rate * 0.18)
+                qty = max(1, int(round(raw_qty)))
+                planned_salidas.append((day_offset, qty))
+
+            total_salidas = sum(q for _, q in planned_salidas)
+            total_entradas_needed = total_salidas + target_stock
+
+            # Distribuimos el total de entradas entre el inventario inicial y las compras (restock_days)
+            initial_entry_qty = int(round(total_entradas_needed * 0.42))
+            remaining_entry_qty = total_entradas_needed - initial_entry_qty
+
+            per_restock_base = remaining_entry_qty // len(restock_days)
+            restock_map: dict[int, int] = {}
+            for idx, r_day in enumerate(restock_days):
+                if idx == len(restock_days) - 1:
+                    restock_map[r_day] = remaining_entry_qty - per_restock_base * (
+                        len(restock_days) - 1
+                    )
+                else:
+                    restock_map[r_day] = per_restock_base
+
+            # Registramos apertura inicial (día 0)
+            running_stock = initial_entry_qty
+            db.add(
+                Movimiento(
+                    insumo_id=insumo.id,
+                    tipo=TipoMovimientoEnum.ENTRADA,
+                    cantidad=initial_entry_qty,
+                    motivo="Inventario inicial verificado en almacén",
+                    proveedor=supplier_name,
+                    documento_referencia="INV-2026-001",
+                    observaciones="Apertura de kardex auditado",
+                    fecha_operacion=start_date.replace(hour=8, minute=0),
+                    usuario_id=admin_user.id,
+                )
+            )
+
+            salida_by_day = dict(planned_salidas)
 
             for day_offset in range(1, 61):
-                current_day = start_date + timedelta(days=day_offset)
-                is_weekend = current_day.weekday() in [5, 6]  # Sábado o Domingo
+                day_dt = start_date + timedelta(days=day_offset)
 
-                if day_offset in [20, 45]:
-                    restock_qty = int(base_consumption * 25)
-                    mov_restock = Movimiento(
-                        insumo_id=insumo.id,
-                        tipo=TipoMovimientoEnum.ENTRADA,
-                        cantidad=restock_qty,
-                        motivo="Ingreso por orden de compra programada",
-                        proveedor="Papelera Andina S.A."
-                        if "Papel" in insumo.categoria
-                        else "Distribuidora Gráfica Peruana",
-                        documento_referencia=f"OC-2026-0{day_offset}",
-                        observaciones="Reposición de stock regular",
-                        fecha_operacion=current_day,
-                        usuario_id=admin_user.id,
+                # Si hay compra programada o si el stock necesita refuerzo antes de la salida
+                if day_offset in restock_map and restock_map[day_offset] > 0:
+                    entry_qty = restock_map[day_offset]
+                    motivo_in, obs_in = random.choice(ENTRADA_MOTIVOS)
+                    oc_code = f"OC-2026-{oc_counter}"
+                    oc_counter += 1
+                    entry_user = admin_user if day_offset % 2 == 0 else operario_user
+                    db.add(
+                        Movimiento(
+                            insumo_id=insumo.id,
+                            tipo=TipoMovimientoEnum.ENTRADA,
+                            cantidad=entry_qty,
+                            motivo=motivo_in,
+                            proveedor=supplier_name,
+                            documento_referencia=oc_code,
+                            observaciones=obs_in,
+                            fecha_operacion=day_dt.replace(
+                                hour=9, minute=random.randint(10, 50)
+                            ),
+                            usuario_id=entry_user.id,
+                        )
                     )
-                    db.add(mov_restock)
-                    current_stock += restock_qty
+                    running_stock += entry_qty
 
-                if (
-                    not is_weekend or random.random() > 0.6
-                ):  
-                    daily_output = max(
-                        1, int(random.gauss(base_consumption, base_consumption * 0.2))
-                    )
-
-                    if daily_output <= current_stock:
-                        mov_salida = Movimiento(
+                if day_offset in salida_by_day:
+                    out_qty = salida_by_day[day_offset]
+                    motivo_out, obs_out = random.choice(motivos_salida)
+                    ot_code = f"OT-{ot_counter}"
+                    ot_counter += 1
+                    out_user = operario_user if day_offset % 2 == 1 else prensista_user
+                    db.add(
+                        Movimiento(
                             insumo_id=insumo.id,
                             tipo=TipoMovimientoEnum.SALIDA,
-                            cantidad=daily_output,
-                            motivo="Despacho a taller de prensa offset",
-                            documento_referencia=f"OT-2026-{1000 + day_offset}",
-                            observaciones="Consumo operativo de producción",
-                            fecha_operacion=current_day,
-                            usuario_id=operario_user.id,
+                            cantidad=out_qty,
+                            motivo=f"{motivo_out} ({ot_code})",
+                            proveedor="Prensa Offset / Taller de Producción",
+                            documento_referencia=ot_code,
+                            observaciones=obs_out,
+                            fecha_operacion=day_dt.replace(
+                                hour=15, minute=random.randint(5, 55)
+                            ),
+                            usuario_id=out_user.id,
                         )
-                        db.add(mov_salida)
-                        current_stock -= daily_output
+                    )
+                    running_stock -= out_qty
 
-            insumo.stock_actual = current_stock
+            insumo.stock_actual = running_stock
             db.add(insumo)
 
         db.commit()
         print(
-            "✅ Base de datos poblada exitosamente con usuarios, insumos e historial de 60 días."
+            "✅ Base de datos poblada exitosamente: 5 usuarios, 12 insumos y flujo real de ENTRADAS y SALIDAS."
         )
 
     except Exception as e:
