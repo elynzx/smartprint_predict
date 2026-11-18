@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import { formatNumber } from "../../inventory/services/inventoryService";
@@ -15,8 +16,6 @@ const FILTER_TABS: Array<"Todos" | PrioritySupplyStatus> = [
   "Estable",
 ];
 
-import { useState } from "react";
-
 export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
   const [statusFilter, setStatusFilter] = useState<
     "Todos" | PrioritySupplyStatus
@@ -31,16 +30,14 @@ export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
     <section className="dashboard-priority-card bg-white border border-[#E8EDF5] rounded-[12px]">
       <div className="dashboard-card-header">
         <div>
-          <h2 className="detail-title text-[#17233D]">
-            Insumos Prioritarios por Estado
-          </h2>
+          <h2 className="detail-title text-[#17233D]">Estado de Materiales</h2>
           <small className="muted text-[#75819A]">
-            Clasificación operativa según cobertura frente al stock mínimo.
+            Priorice los materiales en estado Crítico o Alerta.
           </small>
         </div>
 
         <Link to="/app/inventory" className="btn-secondary link-btn">
-          Ver catálogo →
+          Ver inventario →
         </Link>
       </div>
 
@@ -61,7 +58,7 @@ export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
 
       {filteredItems.length === 0 ? (
         <div className="availability-empty">
-          No existen insumos en el estado "{statusFilter}".
+          No hay ningún material en el estado "{statusFilter}" en este momento.
         </div>
       ) : (
         <div className="priority-list">
@@ -84,7 +81,7 @@ export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
                     <strong className="text-[#17233D]">{item.nombre}</strong>
                   </div>
                   <small className="muted text-[#75819A]">
-                    {item.categoria} · Stock:{" "}
+                    {item.categoria} ·{" "}
                     <span className="font-mono tabular-nums text-[#17233D]">
                       {formatNumber(item.stock_actual)} /{" "}
                       {formatNumber(item.stock_minimo)} {item.unidad}
@@ -99,7 +96,7 @@ export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
                     to={`/app/movements?insumo_id=${item.id}`}
                     className="row-action-btn link-btn"
                   >
-                    ⇄ Kardex
+                    ⇄ Movimiento
                   </Link>
                 </div>
               </div>

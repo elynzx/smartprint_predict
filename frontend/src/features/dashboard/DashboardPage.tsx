@@ -36,7 +36,7 @@ export function DashboardPage() {
           setError(
             err instanceof Error
               ? err.message
-              : "No se pudo cargar la información del Dashboard.",
+              : "No se pudo cargar el resumen.",
           );
         }
       })
@@ -55,13 +55,9 @@ export function DashboardPage() {
     <div className="inventory-view">
       <header className="inventory-header">
         <div>
-          <span className="availability-eyebrow">
-            PANEL DE CONTROL EJECUTIVO
-          </span>
-          <h1 className="text-[#17233D]">Dashboard Principal</h1>
+          <h1 className="text-[#17233D]">Resumen del Almacén</h1>
           <p className="muted text-[#75819A]">
-            Visión consolidada de existencias físicas, alertas de reposición y
-            pronóstico semanal de demanda en RESEP S.R.L.
+            Estado actual de materiales y compras prioritarias de la semana.
           </p>
         </div>
 
@@ -73,7 +69,7 @@ export function DashboardPage() {
             to="/app/inventory"
             className="btn-primary bg-[#0F52BA] link-btn"
           >
-            Gestionar inventario
+            Ver inventario
           </Link>
         </div>
       </header>
@@ -85,7 +81,7 @@ export function DashboardPage() {
       )}
 
       {isLoading || !summary ? (
-        <LoadingSpinner label="Calculando métricas operativas y proyecciones del Dashboard..." />
+        <LoadingSpinner label="Cargando resumen..." />
       ) : (
         <>
           <KpiGrid
@@ -93,12 +89,14 @@ export function DashboardPage() {
             stockCriticoCount={summary.stock_critico_count}
             alertasActivasCount={summary.alertas_activas_count}
             prediccionSemanalTotal={summary.prediccion_semanal_total}
+            priorityItems={summary.insumos_prioritarios}
           />
 
           <div className="dashboard-main-grid">
             <MainTrendChart
               data={summary.tendencia_semanal}
               weeklyPredictionTotal={summary.prediccion_semanal_total}
+              referenceSupply={summary.insumos_prioritarios[0]}
             />
 
             <CategoryDistributionChart

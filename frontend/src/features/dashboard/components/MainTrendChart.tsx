@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { formatNumber } from "../../inventory/services/inventoryService";
 import { buildEightWeekTrend } from "../services/dashboardService";
-import type { WeeklyTrendPoint } from "../types";
+import type { PrioritySupplyItem, WeeklyTrendPoint } from "../types";
 
 export interface MainTrendChartProps {
   data?: WeeklyTrendPoint[];
   weeklyPredictionTotal: number;
+  referenceSupply?: PrioritySupplyItem;
 }
 
 export function MainTrendChart({
   data,
   weeklyPredictionTotal,
+  referenceSupply,
 }: MainTrendChartProps) {
   const points =
     data && data.length > 0
@@ -88,25 +90,27 @@ export function MainTrendChart({
   const activePoint =
     hoveredIndex !== null ? points[hoveredIndex] : points[points.length - 1];
 
+  const unitLabel = referenceSupply?.unidad ?? "resmas";
+  const supplyTitle = referenceSupply?.nombre ?? "Papel e insumos principales";
+
   return (
     <section className="dashboard-chart-card bg-white border border-[#E8EDF5] rounded-[12px]">
       <div className="dashboard-card-header">
         <div>
           <h2 className="detail-title text-[#17233D]">
-            Tendencia de Consumo y Proyección General (8 Semanas)
+            Consumo Semanal ({supplyTitle})
           </h2>
           <small className="muted text-[#75819A]">
-            Cruce de consumo histórico de taller frente a la estimación lineal
-            de demanda IA.
+            Uso real frente a lo estimado para las próximas semanas.
           </small>
         </div>
 
         <div className="prediction-chart-legend">
           <span>
-            <i className="chart-line-real" /> Consumo Real (#0F52BA)
+            <i className="chart-line-real" /> Uso real
           </span>
           <span>
-            <i className="chart-line-forecast" /> Proyección IA (#00A4E4)
+            <i className="chart-line-forecast" /> Uso estimado
           </span>
         </div>
       </div>
@@ -116,7 +120,7 @@ export function MainTrendChart({
           className="main-trend-svg"
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
           role="img"
-          aria-label="Gráfico de tendencia de consumo y proyección a 8 semanas"
+          aria-label="Gráfico de ritmo de uso semanal en el taller"
         >
           <defs>
             <linearGradient id="realAreaGradient" x1="0" y1="0" x2="0" y2="1">
@@ -213,20 +217,20 @@ export function MainTrendChart({
       {activePoint && (
         <div className="trend-summary-bar">
           <span>
-            Período seleccionado: <strong>{activePoint.week}</strong>
+            Semana revisada: <strong>{activePoint.week}</strong>
           </span>
           <span className="font-mono tabular-nums">
-            Consumo real:{" "}
+            Se usó en taller:{" "}
             <strong className="text-[#0F52BA]">
               {activePoint.realConsumption !== null
-                ? `${formatNumber(activePoint.realConsumption)} und.`
-                : "Proyectado"}
+                ? `${formatNumber(activePoint.realConsumption)} ${unitLabel}`
+                : "Semana futura"}
             </strong>
           </span>
           <span className="font-mono tabular-nums">
-            Estimación IA:{" "}
+            Cantidad prevista:{" "}
             <strong className="text-[#00A4E4]">
-              {formatNumber(activePoint.projectedConsumption)} und.
+              {formatNumber(activePoint.projectedConsumption)} {unitLabel}
             </strong>
           </span>
         </div>

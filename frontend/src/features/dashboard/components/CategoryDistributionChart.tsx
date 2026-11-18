@@ -22,10 +22,10 @@ export function CategoryDistributionChart({
       <div className="dashboard-card-header">
         <div>
           <h2 className="detail-title text-[#17233D]">
-            Distribución por Categoría
+            Materiales por Categoría
           </h2>
           <small className="muted text-[#75819A]">
-            Participación porcentual de materiales críticos en planta.
+            Distribución actual en almacén.
           </small>
         </div>
       </div>
