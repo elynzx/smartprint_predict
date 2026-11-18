@@ -93,11 +93,9 @@ export function UsersPage() {
 
       <header className="inventory-header">
         <div>
-          <span className="availability-eyebrow">CONTROL DE ACCESO RBAC</span>
-          <h1 className="text-[#17233D]">Gestión de Usuarios</h1>
+          <h1 className="text-[#17233D]">Usuarios del Sistema</h1>
           <p className="muted text-[#75819A]">
-            Administración de cuentas corporativas, asignación de roles
-            operativos y control de estado activo/inactivo.
+            Administre cuentas y permisos del personal.
           </p>
         </div>
 

@@ -45,11 +45,11 @@ export function UserTable({
         <thead>
           <tr>
             <th>Código</th>
-            <th>Nombre Completo</th>
-            <th>Correo Electrónico</th>
-            <th>Rol RBAC</th>
-            <th>Estado</th>
-            <th className="num-col">Acciones</th>
+            <th>Nombre de la Persona</th>
+            <th>Correo para Entrar</th>
+            <th>Cargo / Función</th>
+            <th>¿Puede Entrar?</th>
+            <th className="num-col">Opciones</th>
           </tr>
         </thead>
         <tbody>
@@ -101,8 +101,9 @@ export function UserTable({
                     type="button"
                     className="btn-row-action row-action-btn"
                     onClick={() => onEditUser(user)}
+                    title="Haga clic para cambiar el nombre, correo, cargo o clave de esta persona"
                   >
-                    Editar
+                    ✎ Cambiar datos
                   </button>
                   <button
                     type="button"
@@ -110,10 +111,10 @@ export function UserTable({
                     disabled={isSelf && user.activo}
                     title={
                       isSelf
-                        ? "No puedes desactivar tu propia sesión"
+                        ? "No puede desactivar su propia cuenta mientras la está usando"
                         : user.activo
-                          ? "Desactivar acceso"
-                          : "Reactivar acceso"
+                          ? "Haga clic para suspender el acceso de esta persona"
+                          : "Haga clic para volver a darle acceso a esta persona"
                     }
                     onClick={() => onToggleUserStatus(user)}
                   >

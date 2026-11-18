@@ -39,7 +39,9 @@ export function LoginForm() {
       );
     } catch (reason: unknown) {
       setError(
-        reason instanceof Error ? reason.message : "No se pudo iniciar sesión.",
+        reason instanceof Error
+          ? reason.message
+          : "No se pudo entrar al sistema. Verifique que su correo y contraseña estén bien escritos.",
       );
     } finally {
       setIsSubmitting(false);
@@ -59,11 +61,12 @@ export function LoginForm() {
           </span>
         </div>
         <h1>Iniciar sesión</h1>
-        <p>Accede al sistema de gestión inteligente.</p>
+        <p>Ingrese su correo y contraseña.</p>
         <label>
           Correo electrónico
           <input
             type="email"
+            placeholder="ejemplo@resep.pe"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
@@ -73,12 +76,17 @@ export function LoginForm() {
           Contraseña
           <input
             type="password"
+            placeholder="••••••••"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
           />
         </label>
-        {error && <div className="error">{error}</div>}
+        {error && (
+          <div className="error" role="alert">
+            {error}
+          </div>
+        )}
         <button
           className="primary-button"
           type="submit"
