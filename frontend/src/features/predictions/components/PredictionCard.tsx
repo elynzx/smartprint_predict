@@ -38,7 +38,7 @@ export function PredictionCard({
           </span>
           <h2 className="detail-title text-[#17233D]">{prediction.nombre}</h2>
           <small className="muted text-[#75819A]">
-            {supply.categoria} · Stock actual:{" "}
+            {supply.categoria} · Hay hoy en almacén:{" "}
             <strong className="font-mono tabular-nums text-[#17233D]">
               {formatNumber(supply.stock_actual)} {supply.unidad}
             </strong>
@@ -53,23 +53,25 @@ export function PredictionCard({
 
       <div className="prediction-metrics-grid">
         <div className="prediction-metric-box">
-          <span className="metric-label">Tasa de consumo diaria</span>
+          <span className="metric-label">Uso diario promedio</span>
           <strong className="metric-value font-mono tabular-nums text-[#17233D]">
             {prediction.tasa_consumo_diaria > 0
-              ? `${prediction.tasa_consumo_diaria.toFixed(2)} ${supply.unidad}/día`
-              : "Sin consumo"}
+              ? `${prediction.tasa_consumo_diaria.toFixed(1)} ${supply.unidad} por día`
+              : "Sin salidas registradas"}
           </strong>
         </div>
 
         <div className="prediction-metric-box">
-          <span className="metric-label">Cobertura estimada IA</span>
+          <span className="metric-label">¿Para cuántos días alcanza?</span>
           <strong className="metric-value font-mono tabular-nums text-[#0F52BA]">
             {coverageDisplay}
           </strong>
         </div>
 
         <div className="prediction-metric-box">
-          <span className="metric-label">Consumo proyectado ({horizon}d)</span>
+          <span className="metric-label">
+            Se necesitará en {horizon} días
+          </span>
           <strong className="metric-value font-mono tabular-nums text-[#00A4E4]">
             {formatNumber(
               prediction.consumo_estimado ??
@@ -81,10 +83,9 @@ export function PredictionCard({
         </div>
 
         <div className="prediction-metric-box">
-          <span className="metric-label">Error del modelo (MAE / RMSE)</span>
+          <span className="metric-label">Mínimo recomendado en almacén</span>
           <strong className="metric-value font-mono tabular-nums text-[#75819A]">
-            {prediction.metricas_error.mae.toFixed(2)} /{" "}
-            {prediction.metricas_error.rmse.toFixed(2)}
+            {formatNumber(supply.stock_minimo)} <small>{supply.unidad}</small>
           </strong>
         </div>
       </div>
@@ -92,18 +93,17 @@ export function PredictionCard({
       <div className="prediction-chart-box">
         <div className="prediction-chart-legend">
           <span>
-            <i className="chart-line-real" /> Curva real histórica (Azul Real)
+            <i className="chart-line-real" /> Lo que ya se usó (Azul)
           </span>
           <span>
-            <i className="chart-line-forecast" /> Proyección Regresión Lineal
-            (Cian)
+            <i className="chart-line-forecast" /> Lo que se necesitará (Celeste)
           </span>
         </div>
         <svg
           className="prediction-svg"
           viewBox="0 0 420 92"
           role="img"
-          aria-label={`Proyección de consumo para ${prediction.nombre}`}
+          aria-label={`Proyección de uso para ${prediction.nombre}`}
         >
           <line
             x1="12"
@@ -141,7 +141,7 @@ export function PredictionCard({
         }
       >
         <span className="availability-note-label">
-          Recomendación gerencial (Prioridad {prediction.prioridad})
+          Consejo para su compra (Prioridad {prediction.prioridad})
         </span>
         <p>{recommendation}</p>
       </div>

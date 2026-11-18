@@ -13,7 +13,11 @@ import {
 } from "./hooks/usePredictions";
 import type { PredictionHorizon } from "./types";
 
-const HORIZON_OPTIONS: PredictionHorizon[] = [30, 60, 90];
+const HORIZON_OPTIONS: { value: PredictionHorizon; label: string }[] = [
+  { value: 30, label: "Para 1 mes (30 días)" },
+  { value: 60, label: "Para 2 meses (60 días)" },
+  { value: 90, label: "Para 3 meses (90 días)" },
+];
 
 export function PredictionsPage() {
   const {
@@ -41,13 +45,9 @@ export function PredictionsPage() {
 
       <header className="inventory-header">
         <div>
-          <span className="availability-eyebrow">
-            MOTOR PREDICTIVO SCIKIT-LEARN
-          </span>
-          <h1 className="text-[#17233D]">Predicción de Consumo IA</h1>
+          <h1 className="text-[#17233D]">Planificación de Compras</h1>
           <p className="muted text-[#75819A]">
-            Proyección de demanda mediante Regresión Lineal, estimación de
-            cobertura y diagnóstico de reposición para compras.
+            Seleccione un material y el período a consultar.
           </p>
         </div>
 
@@ -58,11 +58,11 @@ export function PredictionsPage() {
             onChange={(event) =>
               setSelectedSupplyId(Number(event.target.value))
             }
-            aria-label="Seleccionar insumo a proyectar"
+            aria-label="Elegir el material que desea revisar"
           >
             {supplies.map((supply) => (
               <option key={supply.id} value={supply.id}>
-                {formatSupplyCode(supply.id)} — {supply.nombre} (
+                {formatSupplyCode(supply.id)} — {supply.nombre} (Existencia:{" "}
                 {formatNumber(supply.stock_actual)} {supply.unidad})
               </option>
             ))}
@@ -71,18 +71,20 @@ export function PredictionsPage() {
           <div
             className="inventory-category-pills"
             role="group"
-            aria-label="Horizonte de proyección"
+            aria-label="Elegir para cuánto tiempo calcular la compra"
           >
             {HORIZON_OPTIONS.map((option) => (
               <button
-                key={option}
+                key={option.value}
                 type="button"
                 className={
-                  horizon === option ? "category-pill active" : "category-pill"
+                  horizon === option.value
+                    ? "category-pill active"
+                    : "category-pill"
                 }
-                onClick={() => setHorizon(option)}
+                onClick={() => setHorizon(option.value)}
               >
-                {option} días
+                {option.label}
               </button>
             ))}
           </div>
@@ -90,26 +92,26 @@ export function PredictionsPage() {
       </header>
 
       {loading ? (
-        <LoadingSpinner label="Ejecutando modelo de Regresión Lineal y calculando cobertura..." />
+        <LoadingSpinner label="Calculando cuánto material se necesitará comprar, por favor espere..." />
       ) : hasInsufficientData || !selectedSupply || !prediction ? (
         <section
           className="prediction-insufficient-card bg-[#FFF8E7] border border-[#FDE68A] rounded-[12px]"
           role="status"
         >
           <div className="insufficient-card-badge bg-[#E9F1FF] text-[#0F52BA]">
-            DIAGNÓSTICO DE ENTRENAMIENTO ML
+            AVISO AMIGABLE DEL SISTEMA
           </div>
           <h2 className="detail-title text-[#17233D]">
             {selectedSupply
               ? `${selectedSupply.nombre} (${formatSupplyCode(selectedSupply.id)})`
-              : "Insumo sin historial de salidas"}
+              : "Material aún sin uso registrado"}
           </h2>
           <p className="insufficient-card-text text-[#17233D]">
             {INSUFFICIENT_CONSUMPTION_MESSAGE}
           </p>
           {error && error !== INSUFFICIENT_CONSUMPTION_MESSAGE && (
             <small className="muted text-[#75819A]">
-              Respuesta del servidor: {error}
+              Nota del sistema: {error}
             </small>
           )}
           {selectedSupply && (
@@ -118,7 +120,7 @@ export function PredictionsPage() {
                 to={`/app/movements?insumo_id=${selectedSupply.id}`}
                 className="btn-primary bg-[#0F52BA] link-btn"
               >
-                Registrar salidas en almacén →
+                Ir a anotar una salida de almacén →
               </Link>
             </div>
           )}
@@ -129,6 +131,7 @@ export function PredictionsPage() {
             prediction={prediction}
             unit={selectedSupply.unidad}
             horizon={horizon}
+            currentStock={selectedSupply.stock_actual}
           />
 
           <div className="prediction-workspace-grid">
@@ -145,7 +148,7 @@ export function PredictionsPage() {
               horizon={horizon}
               onCreatePurchaseOrder={(supply, suggestedQty) => {
                 notifyToast(
-                  `Orden de compra sugerida para "${supply.nombre}" (${suggestedQty} ${supply.unidad}).`,
+                  `Lista la sugerencia de compra para "${supply.nombre}" (${suggestedQty} ${supply.unidad}).`,
                 );
               }}
             />

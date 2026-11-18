@@ -5,6 +5,7 @@ export interface PredictionMetricsProps {
   prediction: PredictionResponse;
   unit: string;
   horizon: PredictionHorizon;
+  currentStock?: number;
 }
 
 export function PredictionMetrics({
@@ -17,88 +18,85 @@ export function PredictionMetrics({
     prediction.consumo_estimado ?? prediction.consumo_estimado_30d ?? 0;
   const estimatedConsumption = Math.round(rawEstimated);
 
-  const baselineForHorizon =
-    prediction.tasa_consumo_diaria > 0
-      ? prediction.tasa_consumo_diaria * horizon * 0.92
-      : 0;
-  const variationPercentage =
-    baselineForHorizon > 0
-      ? ((rawEstimated - baselineForHorizon) / baselineForHorizon) * 100
-      : 0;
-
   const coverageDisplay =
     prediction.dias_cobertura !== null
       ? `${prediction.dias_cobertura} días`
-      : "Sin consumo";
+      : "Sin salidas";
+
+  const isHigh = prediction.prioridad === "Alta";
+  const isMedium = prediction.prioridad === "Media";
+
+  const priorityTagClass = isHigh
+    ? "kpi-tag tag-red"
+    : isMedium
+      ? "kpi-tag tag-amber"
+      : "kpi-tag tag-green";
+
+  const priorityValueClass = isHigh
+    ? "kpi-value font-mono tabular-nums text-[#EF4444]"
+    : isMedium
+      ? "kpi-value font-mono tabular-nums text-[#F59E0B]"
+      : "kpi-value font-mono tabular-nums text-[#10B981]";
+
+  const urgencyWord = isHigh
+    ? "Comprar hoy"
+    : isMedium
+      ? "Esta semana"
+      : "Sin urgencia";
 
   return (
     <div className="kpi-grid">
       <article className="kpi-card bg-white border border-[#E8EDF5] rounded-[12px]">
         <div className="kpi-card-top">
-          <span className="metric-label">Consumo mensual</span>
-          <span className="kpi-tag tag-blue">Base 30d</span>
+          <span className="metric-label">Uso mensual</span>
+          <span className="kpi-tag tag-blue">Promedio</span>
         </div>
         <strong className="kpi-value font-mono tabular-nums text-[#17233D]">
           {formatNumber(monthlyConsumption)}{" "}
           <span className="unit-label">{unit}</span>
         </strong>
         <small className="muted text-[#75819A]">
-          Tasa diaria: {prediction.tasa_consumo_diaria.toFixed(2)} {unit}/día
+          ~{prediction.tasa_consumo_diaria.toFixed(1)} {unit} por día
         </small>
       </article>
 
       <article className="kpi-card bg-white border border-[#E8EDF5] rounded-[12px]">
         <div className="kpi-card-top">
-          <span className="metric-label">Consumo estimado</span>
-          <span className="kpi-tag tag-cyan">Horizonte {horizon}d</span>
+          <span className="metric-label">Uso en {horizon} días</span>
+          <span className="kpi-tag tag-cyan">Estimado</span>
         </div>
         <strong className="kpi-value font-mono tabular-nums text-[#00A4E4]">
           {formatNumber(estimatedConsumption)}{" "}
           <span className="unit-label">{unit}</span>
         </strong>
         <small className="muted text-[#75819A]">
-          Demanda proyectada para los próximos {horizon} días
+          Necesario para {horizon} días
         </small>
       </article>
 
       <article className="kpi-card bg-white border border-[#E8EDF5] rounded-[12px]">
         <div className="kpi-card-top">
-          <span className="metric-label">Variación prevista %</span>
-          <span className="kpi-tag tag-amber">Tendencia</span>
-        </div>
-        <strong className="kpi-value font-mono tabular-nums text-[#F59E0B]">
-          {variationPercentage >= 0 ? "+" : ""}
-          {variationPercentage.toFixed(1)}%
-        </strong>
-        <small className="muted text-[#75819A]">
-          Respecto al promedio móvil del bimestre
-        </small>
-      </article>
-
-      <article className="kpi-card bg-white border border-[#E8EDF5] rounded-[12px]">
-        <div className="kpi-card-top">
-          <span className="metric-label">Cobertura actual en días</span>
-          <span
-            className={
-              prediction.prioridad === "Alta"
-                ? "kpi-tag tag-red"
-                : "kpi-tag tag-blue"
-            }
-          >
+          <span className="metric-label">Alcanza para</span>
+          <span className={priorityTagClass}>
             Prioridad {prediction.prioridad}
           </span>
         </div>
-        <strong
-          className={
-            prediction.prioridad === "Alta"
-              ? "kpi-value font-mono tabular-nums text-[#EF4444]"
-              : "kpi-value font-mono tabular-nums text-[#0F52BA]"
-          }
-        >
-          {coverageDisplay}
-        </strong>
+        <strong className={priorityValueClass}>{coverageDisplay}</strong>
+        <small className="muted text-[#75819A]">Con el stock actual</small>
+      </article>
+
+      <article className="kpi-card bg-white border border-[#E8EDF5] rounded-[12px]">
+        <div className="kpi-card-top">
+          <span className="metric-label">Decisión</span>
+          <span className={priorityTagClass}>Sugerencia</span>
+        </div>
+        <strong className={priorityValueClass}>{urgencyWord}</strong>
         <small className="muted text-[#75819A]">
-          Autonomía física antes de quiebre de stock
+          {isHigh
+            ? "Reponer de inmediato"
+            : isMedium
+              ? "Programar pedido"
+              : "Stock suficiente"}
         </small>
       </article>
     </div>

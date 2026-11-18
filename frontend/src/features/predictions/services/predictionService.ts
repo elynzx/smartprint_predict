@@ -166,19 +166,26 @@ export function buildManagerialRecommendation(
     prediction.tasa_consumo_diaria <= 0 ||
     prediction.dias_cobertura === null
   ) {
-    return "Sin consumo registrado recientemente. Mantener monitoreo preventivo de stock físico.";
+    return "Aún no se han anotado salidas de este material en el taller. Por ahora solo revise que la cantidad guardada en almacén sea suficiente.";
   }
 
-  const projectedConsumption =
-    prediction.consumo_estimado ?? prediction.consumo_estimado_30d ?? 0;
+  const projectedConsumption = Math.round(
+    prediction.consumo_estimado ?? prediction.consumo_estimado_30d ?? 0,
+  );
+  const periodLabel =
+    horizon === 30
+      ? "1 mes (30 días)"
+      : horizon === 60
+        ? "2 meses (60 días)"
+        : "3 meses (90 días)";
 
   if (prediction.prioridad === "Alta") {
-    return `Emitir orden de compra inmediata. Cobertura estimada de ${prediction.dias_cobertura} días con demanda proyectada de ${projectedConsumption.toFixed(1)} ${unit} en los próximos ${horizon} días.`;
+    return `Pedir hoy mismo. Alcanza para ${prediction.dias_cobertura} días y se necesitarán ${projectedConsumption} ${unit} en ${periodLabel}.`;
   }
 
   if (prediction.prioridad === "Media") {
-    return `Programar reposición con proveedor en la próxima quincena. Cobertura estimada de ${prediction.dias_cobertura} días.`;
+    return `Programar compra esta quincena. Stock actual para ${prediction.dias_cobertura} días.`;
   }
 
-  return `Abastecimiento estable (${prediction.dias_cobertura} días de cobertura). No requiere compra extraordinaria en el horizonte de ${horizon} días.`;
+  return `Stock suficiente para ${prediction.dias_cobertura} días. No requiere compra urgente.`;
 }

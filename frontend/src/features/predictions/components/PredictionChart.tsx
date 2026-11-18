@@ -52,17 +52,17 @@ export function PredictionChart({
         role="status"
       >
         <div className="insufficient-card-badge bg-[#E9F1FF] text-[#0F52BA]">
-          AVISO DEL MOTOR PREDICTIVO IA
+          AVISO AMIGABLE DEL SISTEMA
         </div>
         <h2 className="detail-title text-[#17233D]">
-          Proyección no disponible para este insumo
+          Aún faltan registros de uso para este material
         </h2>
         <p className="insufficient-card-text text-[#17233D]">
           {INSUFFICIENT_CONSUMPTION_MESSAGE}
         </p>
         {error && error !== INSUFFICIENT_CONSUMPTION_MESSAGE && (
           <small className="muted text-[#75819A]">
-            Detalle técnico: {error}
+            Nota adicional: {error}
           </small>
         )}
       </section>
@@ -157,33 +157,43 @@ export function PredictionChart({
       <div className="dashboard-card-header">
         <div>
           <h2 className="detail-title text-[#17233D]">
-            Curva de Consumo Real y Proyección ({horizon} días)
+            Uso de {prediction.nombre} ({horizon} días)
           </h2>
           <small className="muted text-[#75819A]">
-            Regresión lineal entrenada sobre salidas históricas de{" "}
-            <strong>{prediction.nombre}</strong>.
+            Uso real (azul) vs. estimado (celeste).
           </small>
         </div>
 
         <div className="prediction-chart-badges">
-          <span className="status good bg-[#E9FBF5] text-[#10B981] border border-[#E9FBF5]">
-            <i className="status-dot dot-good" />
-            Confianza: 92%
-          </span>
-          <span className="availability-meta-chip font-mono tabular-nums">
-            MAE: {prediction.metricas_error.mae.toFixed(2)} · RMSE:{" "}
-            {prediction.metricas_error.rmse.toFixed(2)}
+          <span
+            className={
+              prediction.estado_fisico === "Crítico"
+                ? "status critical bg-[#FFF0F0] text-[#EF4444]"
+                : prediction.estado_fisico === "En Riesgo"
+                  ? "status warning bg-[#FFF8E7] text-[#F59E0B]"
+                  : "status good bg-[#E9FBF5] text-[#10B981]"
+            }
+          >
+            <i
+              className={
+                prediction.estado_fisico === "Crítico"
+                  ? "status-dot dot-critical"
+                  : prediction.estado_fisico === "En Riesgo"
+                    ? "status-dot dot-warning"
+                    : "status-dot dot-good"
+              }
+            />
+            Stock: {prediction.estado_fisico}
           </span>
         </div>
       </div>
 
       <div className="prediction-chart-legend">
         <span>
-          <i className="chart-line-real" /> Curva histórica real (#0F52BA)
+          <i className="chart-line-real" /> Uso real
         </span>
         <span>
-          <i className="chart-line-forecast" /> Proyección futura estimada
-          (#00A4E4)
+          <i className="chart-line-forecast" /> Uso estimado ({horizon}d)
         </span>
       </div>
 
@@ -192,7 +202,7 @@ export function PredictionChart({
           className="main-trend-svg"
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
           role="img"
-          aria-label={`Gráfico de predicción de consumo para ${prediction.nombre}`}
+          aria-label={`Gráfico de uso pasado y futuro para ${prediction.nombre}`}
         >
           <defs>
             <linearGradient
@@ -304,18 +314,18 @@ export function PredictionChart({
       {activePoint && (
         <div className="trend-summary-bar">
           <span>
-            Corte seleccionado: <strong>{activePoint.label}</strong>
+            Momento consultado: <strong>{activePoint.label}</strong>
           </span>
           <span className="font-mono tabular-nums">
-            Histórico real:{" "}
+            Ya usado en taller:{" "}
             <strong className="text-[#0F52BA]">
               {activePoint.historico !== null
                 ? `${formatNumber(activePoint.historico)} ${unit}`
-                : "—"}
+                : "Etapa futura"}
             </strong>
           </span>
           <span className="font-mono tabular-nums">
-            Proyección IA:{" "}
+            Uso previsto:{" "}
             <strong className="text-[#00A4E4]">
               {activePoint.estimacion !== null
                 ? `${formatNumber(activePoint.estimacion)} ${unit}`
