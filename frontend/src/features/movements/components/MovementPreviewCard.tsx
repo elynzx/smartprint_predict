@@ -28,8 +28,7 @@ export function MovementPreviewCard({
     return (
       <aside className="movement-preview-column bg-white border border-[#E8EDF5] rounded-[12px]">
         <div className="detail-empty">
-          Selecciona un insumo para visualizar el impacto proyectado en tiempo
-          real.
+          Seleccione un material para ver cómo quedará el stock.
         </div>
       </aside>
     );
@@ -45,6 +44,39 @@ export function MovementPreviewCard({
 
   const deltaAmount = isPositiveQuantity ? quantity : 0;
 
+  const isProjectedCritical =
+    isInvalidSalida || projectedStatus === "Crítico";
+  const isProjectedWarning =
+    !isInvalidSalida && projectedStatus === "En Riesgo";
+
+  const projectedColorClass = isProjectedCritical
+    ? "text-[#EF4444]"
+    : isProjectedWarning
+      ? "text-[#F59E0B]"
+      : "text-[#10B981]";
+
+  const diagnosticBoxClass = isProjectedCritical
+    ? "preview-diagnostic-box diagnostic-danger bg-[#FFF0F0] text-[#EF4444] border border-[#FECACA]"
+    : isProjectedWarning
+      ? "preview-diagnostic-box diagnostic-warning bg-[#FFF8E7] text-[#F59E0B] border border-[#FDE68A]"
+      : "preview-diagnostic-box diagnostic-safe bg-[#E9FBF5] text-[#10B981] border border-[#A7F3D0]";
+
+  const diagnosticTitle = isInvalidSalida
+    ? "Cantidad mayor al stock"
+    : projectedStatus === "Crítico"
+      ? "Atención: Quedará en estado Crítico"
+      : projectedStatus === "En Riesgo"
+        ? "Aviso: Quedará por debajo del mínimo"
+        : "Nivel de stock saludable";
+
+  const diagnosticDescription = isInvalidSalida
+    ? "Ingrese una cantidad menor o igual al stock disponible."
+    : projectedStatus === "Crítico"
+      ? `Quedarán ${formatNumber(estimatedStock)} ${supply.unidad} (muy por debajo del mínimo de ${formatNumber(supply.stock_minimo)} ${supply.unidad}).`
+      : projectedStatus === "En Riesgo"
+        ? `Quedarán ${formatNumber(estimatedStock)} ${supply.unidad} (el mínimo recomendado es ${formatNumber(supply.stock_minimo)} ${supply.unidad}).`
+        : `Quedarán ${formatNumber(estimatedStock)} ${supply.unidad} disponibles (supera el mínimo de ${formatNumber(supply.stock_minimo)} ${supply.unidad}).`;
+
   return (
     <aside className="movement-preview-column bg-white border border-[#E8EDF5] rounded-[12px]">
       <div className="detail-card-header">
@@ -54,7 +86,7 @@ export function MovementPreviewCard({
           </span>
           <h2 className="detail-title text-[#17233D]">{supply.nombre}</h2>
           <small className="muted text-[#75819A]">
-            {supply.categoria} · Umbral mínimo:{" "}
+            {supply.categoria} · Mínimo recomendado:{" "}
             <span className="font-mono tabular-nums">
               {formatNumber(supply.stock_minimo)} {supply.unidad}
             </span>
@@ -64,39 +96,25 @@ export function MovementPreviewCard({
       </div>
 
       <div className="preview-flow-card">
-        <span className="metric-label">Tendencia de flujo proyectada</span>
+        <span className="metric-label">Vista previa del saldo</span>
         <div className="preview-flow-numbers font-mono tabular-nums">
           <div className="flow-step">
-            <small>Stock actual</small>
+            <small>Hay ahora</small>
             <strong className="text-[#17233D]">
               {formatNumber(supply.stock_actual)}
             </strong>
           </div>
 
           <span
-            className={
-              isInvalidSalida
-                ? "flow-arrow text-[#EF4444]"
-                : movementType === "ENTRADA"
-                  ? "flow-arrow text-[#10B981]"
-                  : "flow-arrow text-[#0F52BA]"
-            }
+            className={`flow-arrow ${projectedColorClass}`}
             aria-hidden="true"
           >
             ➔
           </span>
 
           <div className="flow-step">
-            <small>Stock estimado</small>
-            <strong
-              className={
-                isInvalidSalida
-                  ? "text-[#EF4444]"
-                  : movementType === "ENTRADA"
-                    ? "text-[#10B981]"
-                    : "text-[#0F52BA]"
-              }
-            >
+            <small>Quedará en</small>
+            <strong className={projectedColorClass}>
               {formatNumber(estimatedStock)}
             </strong>
           </div>
@@ -109,30 +127,12 @@ export function MovementPreviewCard({
         </p>
       </div>
 
-      <div
-        className={
-          isInvalidSalida
-            ? "preview-diagnostic-box diagnostic-danger bg-[#FFF0F0] text-[#EF4444] border border-[#FECACA]"
-            : "preview-diagnostic-box diagnostic-safe bg-[#E9FBF5] text-[#10B981] border border-[#A7F3D0]"
-        }
-      >
+      <div className={diagnosticBoxClass}>
         <div className="diagnostic-header">
-          <strong>
-            {isInvalidSalida
-              ? "Diagnóstico: Salida Excedida (Bloqueada)"
-              : movementType === "ENTRADA"
-                ? "Diagnóstico: Abastecimiento Válido"
-                : "Diagnóstico: Salida Operativa Segura"}
-          </strong>
+          <strong>{diagnosticTitle}</strong>
           <StatusBadge status={projectedStatus} />
         </div>
-        <p>
-          {isInvalidSalida
-            ? "Cantidad ingresada supera el stock disponible en taller. El freno antinegativo impide saldos menores a cero."
-            : movementType === "ENTRADA"
-              ? `El ingreso incrementará la disponibilidad física a ${formatNumber(estimatedStock)} ${supply.unidad} (${projectedStatus}).`
-              : `Despacho factible. Quedarán ${formatNumber(estimatedStock)} ${supply.unidad} disponibles en almacén (${projectedStatus}).`}
-        </p>
+        <p>{diagnosticDescription}</p>
       </div>
     </aside>
   );

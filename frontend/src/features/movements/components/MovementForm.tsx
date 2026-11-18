@@ -76,7 +76,7 @@ export function MovementForm({
           onClick={() => onMovementTypeChange("ENTRADA")}
         >
           <span className="status-dot dot-good" />
-          Entrada a Almacén (Ingreso)
+          Entrada (Compra)
         </button>
 
         <button
@@ -91,14 +91,14 @@ export function MovementForm({
           onClick={() => onMovementTypeChange("SALIDA")}
         >
           <span className="status-dot dot-warning" />
-          Salida a Taller (Consumo)
+          Salida (Uso en taller)
         </button>
       </div>
 
       <form className="movement-form-body" onSubmit={onSubmit}>
         <div className="modal-row-2">
           <label>
-            Insumo de imprenta
+            Material
             <select
               className="movimiento-select"
               value={selectedSupply?.id ?? ""}
@@ -107,7 +107,7 @@ export function MovementForm({
             >
               {supplies.map((supply) => (
                 <option key={supply.id} value={supply.id}>
-                  {formatSupplyCode(supply.id)} — {supply.nombre} (Stock:{" "}
+                  {formatSupplyCode(supply.id)} — {supply.nombre} (
                   {formatNumber(supply.stock_actual)} {supply.unidad})
                 </option>
               ))}
@@ -120,7 +120,7 @@ export function MovementForm({
               type="number"
               min="0.01"
               step="any"
-              placeholder={`Ej. 50 (${unitLabel})`}
+              placeholder="Ej. 50"
               className={
                 isInvalidSalida
                   ? "font-mono tabular-nums input-error border-[#EF4444] bg-[#FFF0F0] text-[#EF4444]"
@@ -139,8 +139,7 @@ export function MovementForm({
             className="error bg-[#FFF0F0] text-[#EF4444] border border-[#FECACA]"
             role="alert"
           >
-            <strong>Freno Antinegativo Activo:</strong> {warningMessage} (Stock
-            disponible:{" "}
+            <strong>Stock insuficiente:</strong> {warningMessage} (Disponible:{" "}
             <span className="font-mono tabular-nums">
               {formatNumber(selectedSupply?.stock_actual ?? 0)} {unitLabel}
             </span>
@@ -150,11 +149,11 @@ export function MovementForm({
 
         <div className="modal-row-2">
           <label>
-            Documento de referencia ({movementType === "ENTRADA" ? "OC" : "OT"})
+            Guía u Orden (Opcional)
             <input
               type="text"
               placeholder={
-                movementType === "ENTRADA" ? "Ej. OC-2026-045" : "Ej. OT-4820"
+                movementType === "ENTRADA" ? "Ej. OC-045" : "Ej. OT-4820"
               }
               value={referenceDocument}
               onChange={(event) =>
@@ -164,18 +163,18 @@ export function MovementForm({
           </label>
 
           <label>
-            Proveedor / Origen-Destino
+            {movementType === "ENTRADA" ? "Proveedor" : "Destino"}
             <input
               type="text"
               placeholder={
                 movementType === "ENTRADA"
                   ? "Ej. Papelera Andina S.A."
-                  : "Prensa Offset / Taller de Producción"
+                  : "Taller de Producción"
               }
               value={
                 movementType === "ENTRADA"
                   ? supplier
-                  : supplier || "Prensa Offset / Taller de Producción"
+                  : supplier || "Taller de Producción"
               }
               onChange={(event) => onSupplierChange(event.target.value)}
               disabled={movementType === "SALIDA"}
@@ -184,10 +183,10 @@ export function MovementForm({
         </div>
 
         <label>
-          Motivo operativo
+          Motivo
           <input
             type="text"
-            placeholder="Ej. Despacho a taller para Orden de Trabajo OT-4820"
+            placeholder="Ej. Impresión de afiches"
             value={reason}
             onChange={(event) => onReasonChange(event.target.value)}
             required
@@ -195,10 +194,10 @@ export function MovementForm({
         </label>
 
         <label>
-          Observaciones
+          Nota adicional (Opcional)
           <input
             type="text"
-            placeholder="Ej. Impresión de afiches corporativos / Lote verificado..."
+            placeholder="Opcional..."
             value={observations}
             onChange={(event) => onObservationsChange(event.target.value)}
           />
@@ -215,14 +214,14 @@ export function MovementForm({
 
         <div className="movement-form-actions">
           <button type="button" className="btn-secondary" onClick={onReset}>
-            Limpiar campos
+            Limpiar
           </button>
           <button
             type="submit"
             className="btn-primary bg-[#0F52BA]"
             disabled={isSubmitDisabled}
           >
-            {isSubmitting ? "Registrando en Kardex..." : "Registrar movimiento"}
+            {isSubmitting ? "Guardando..." : "Registrar movimiento"}
           </button>
         </div>
       </form>

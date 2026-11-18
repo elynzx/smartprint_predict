@@ -67,16 +67,14 @@ export function MovementsPage() {
 
       <header className="inventory-header">
         <div>
-          <span className="availability-eyebrow">CONTROL DE KARDEX</span>
-          <h1 className="text-[#17233D]">Registro de Movimientos</h1>
+          <h1 className="text-[#17233D]">Entradas y Salidas</h1>
           <p className="muted text-[#75819A]">
-            Ingreso de compras y despacho de materiales a prensa con validación
-            antinegativa en tiempo real.
+            Registre ingresos de compras o salidas de material a taller.
           </p>
         </div>
 
         <Link to="/app/inventory" className="btn-secondary link-btn">
-          ← Volver a Inventario
+          ← Inventario
         </Link>
       </header>
 
@@ -124,14 +122,11 @@ export function MovementsPage() {
             <div className="kardex-history-header">
               <div>
                 <h2 className="detail-title text-[#17233D]">
-                  Últimos Movimientos Registrados
+                  Historial de Movimientos
                 </h2>
-                <small className="muted text-[#75819A]">
-                  Trazabilidad auditada de entradas y salidas en planta.
-                </small>
               </div>
               <span className="availability-meta-chip font-mono tabular-nums">
-                Total: {totalRecords} registros
+                {totalRecords} registros
               </span>
             </div>
 
