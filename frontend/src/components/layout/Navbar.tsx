@@ -13,9 +13,9 @@ function getInitials(name: string): string {
 }
 
 function formatRoleLabel(role: string): string {
-  if (role === RoleEnum.ADMIN) return "Compras / Admin";
-  if (role === RoleEnum.WORKER) return "Almacén";
-  if (role === RoleEnum.COMMERCIAL) return "Asesor Comercial";
+  if (role === RoleEnum.ADMIN) return "Compras / Administrador";
+  if (role === RoleEnum.WORKER) return "Operador de Almacén";
+  if (role === RoleEnum.COMMERCIAL) return "Asesor de Ventas";
   return role;
 }
 
@@ -76,9 +76,7 @@ export function Navbar() {
 
   return (
     <header className="navbar h-[74px] bg-white/80 backdrop-blur-md border-b border-[#E8EDF5]">
-      <div className="search">
-        Buscar en el sistema <kbd>⌘ K</kbd>
-      </div>
+      <div className="search"></div>
 
       <div className="navbar-right">
         <span className="today">Hoy, {formattedDate}</span>
@@ -91,6 +89,7 @@ export function Navbar() {
               onClick={() => setIsDropdownOpen((prev) => !prev)}
               aria-expanded={isDropdownOpen}
               aria-haspopup="menu"
+              title="Haga clic aquí para ver su cuenta o salir del sistema"
             >
               <span className="avatar">{getInitials(user.nombre)}</span>
               <span>
@@ -139,7 +138,7 @@ export function Navbar() {
                   role="menuitem"
                   onClick={handleLogout}
                 >
-                  <span>Cerrar sesión</span>
+                  <span>Cerrar sesión (Salir)</span>
                 </button>
               </div>
             )}
