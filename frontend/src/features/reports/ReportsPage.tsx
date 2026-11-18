@@ -78,11 +78,9 @@ export function ReportsPage() {
 
       <header className="inventory-header">
         <div>
-          <span className="availability-eyebrow">AUDITORÍA Y EXPORTACIÓN</span>
-          <h1 className="text-[#17233D]">Reportes de Inventario</h1>
+          <h1 className="text-[#17233D]">Reporte de Inventario</h1>
           <p className="muted text-[#75819A]">
-            Consolidado valorizado de existencias físicas en almacén y descarga
-            en formato CSV para contabilidad y compras.
+            Valorización actual y descarga para Excel.
           </p>
         </div>
 
@@ -91,7 +89,7 @@ export function ReportsPage() {
           className="btn-primary bg-[#0F52BA]"
           onClick={() => void handleDownloadCsv()}
         >
-          <span aria-hidden="true">↓</span> Descargar inventario.csv
+          <span aria-hidden="true">↓</span> Descargar Excel (.csv)
         </button>
       </header>
 
