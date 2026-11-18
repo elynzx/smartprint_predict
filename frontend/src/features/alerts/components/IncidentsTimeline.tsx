@@ -12,9 +12,9 @@ export function IncidentsTimeline({ incidents }: IncidentsTimelineProps) {
     >
       <div className="ai-card-header">
         <div>
-          <span className="availability-eyebrow">BITÁCORA DE PLANTA</span>
+          <span className="availability-eyebrow">RESUMEN RECIENTE</span>
           <h2 className="detail-title text-[#17233D]">
-            Historial de Incidencias
+            Últimos Avisos del Almacén
           </h2>
         </div>
       </div>

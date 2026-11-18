@@ -22,13 +22,9 @@ export function AlertsPage() {
     <div className="inventory-view">
       <header className="inventory-header">
         <div>
-          <span className="availability-eyebrow">
-            CENTRO DE ALERTAS DE ABASTECIMIENTO
-          </span>
-          <h1 className="text-[#17233D]">Centro de Alertas de Stock</h1>
+          <h1 className="text-[#17233D]">Alertas de Stock</h1>
           <p className="muted text-[#75819A]">
-            Monitoreo en tiempo real de quiebres de stock, cálculo de déficit
-            operativo y generación directa de órdenes de reposición.
+            Materiales por debajo del mínimo recomendado.
           </p>
         </div>
 
@@ -36,7 +32,7 @@ export function AlertsPage() {
           to="/app/movements?type=ENTRADA"
           className="btn-primary bg-[#0F52BA] link-btn"
         >
-          Registrar ingreso de reposición
+          + Registrar compra
         </Link>
       </header>
 
