@@ -2,7 +2,9 @@ import os
 import random
 import sys
 from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 
+import pandas as pd
 from passlib.context import CryptContext
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -17,6 +19,255 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
+
+
+def generar_excel_muestra() -> Path:
+    output_path = (
+        Path(__file__).resolve().parent / "inventario_semilla_resep.xlsx"
+    )
+    sample_rows = [
+        {
+            "Nombre": "Papel couché 150g - A3",
+            "Categoria": "Papel",
+            "Unidad": "resmas",
+            "Stock_Actual": 320,
+            "Stock_Minimo": 350,
+            "Costo_Unitario_PEN": 210.00,
+            "Proveedor": "Papelera Andina S.A.",
+        },
+        {
+            "Nombre": "Tinta negra offset",
+            "Categoria": "Tintas",
+            "Unidad": "litros",
+            "Stock_Actual": 28,
+            "Stock_Minimo": 20,
+            "Costo_Unitario_PEN": 45.00,
+            "Proveedor": "Tintas & Pigmentos Gráficos SAC",
+        },
+        {
+            "Nombre": "Plancha CTP térmica",
+            "Categoria": "Planchas",
+            "Unidad": "unidades",
+            "Stock_Actual": 45,
+            "Stock_Minimo": 30,
+            "Costo_Unitario_PEN": 28.00,
+            "Proveedor": "Distribuidora Gráfica Peruana",
+        },
+        {
+            "Nombre": "Solvente base lavado",
+            "Categoria": "Químicos",
+            "Unidad": "litros",
+            "Stock_Actual": 32,
+            "Stock_Minimo": 25,
+            "Costo_Unitario_PEN": 35.00,
+            "Proveedor": "Química Industrial Gráfica S.A.",
+        },
+        {
+            "Nombre": "Barniz UV brillante",
+            "Categoria": "Otros",
+            "Unidad": "kg",
+            "Stock_Actual": 24,
+            "Stock_Minimo": 30,
+            "Costo_Unitario_PEN": 62.00,
+            "Proveedor": "Insumos Offset Lima S.R.L.",
+        },
+    ]
+    df = pd.DataFrame(
+        sample_rows,
+        columns=[
+            "Nombre",
+            "Categoria",
+            "Unidad",
+            "Stock_Actual",
+            "Stock_Minimo",
+            "Costo_Unitario_PEN",
+            "Proveedor",
+        ],
+    )
+    df.to_excel(output_path, index=False, engine="openpyxl")
+    print(f"📄 Archivo Excel de muestra generado en: {output_path}")
+    return output_path
+
+
+def generar_excel_movimientos_muestra() -> Path:
+    output_path = (
+        Path(__file__).resolve().parent / "movimientos_semilla_resep.xlsx"
+    )
+    now_dt = datetime.now(timezone.utc)
+    sample_movements = [
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=9, hours=3)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 1,
+            "Insumo_Nombre": "Papel couché 150g - A3",
+            "Tipo_Movimiento": "ENTRADA",
+            "Cantidad": 180,
+            "Unidad": "resmas",
+            "Documento_Referencia": "OC-2026-101",
+            "Motivo": "Ingreso por orden de compra programada",
+            "Proveedor_o_Destino": "Papelera Andina S.A.",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=8, hours=5)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 1,
+            "Insumo_Nombre": "Papel couché 150g - A3",
+            "Tipo_Movimiento": "SALIDA",
+            "Cantidad": 45,
+            "Unidad": "resmas",
+            "Documento_Referencia": "OT-4810",
+            "Motivo": "Impresión de catálogos corporativos",
+            "Proveedor_o_Destino": "Prensa Offset 1 - Taller",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=7, hours=2)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 2,
+            "Insumo_Nombre": "Tinta negra offset intensa",
+            "Tipo_Movimiento": "ENTRADA",
+            "Cantidad": 15,
+            "Unidad": "litros",
+            "Documento_Referencia": "OC-2026-104",
+            "Motivo": "Compra de abastecimiento quincenal",
+            "Proveedor_o_Destino": "Tintas & Pigmentos Gráficos SAC",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=6, hours=4)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 2,
+            "Insumo_Nombre": "Tinta negra offset intensa",
+            "Tipo_Movimiento": "SALIDA",
+            "Cantidad": 4,
+            "Unidad": "litros",
+            "Documento_Referencia": "OT-4814",
+            "Motivo": "Carga de tinteros para tiraje cuatricromía",
+            "Proveedor_o_Destino": "Prensa Offset 4 Colores",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=5, hours=6)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 4,
+            "Insumo_Nombre": "Papel bond 75g - A4",
+            "Tipo_Movimiento": "ENTRADA",
+            "Cantidad": 150,
+            "Unidad": "resmas",
+            "Documento_Referencia": "OC-2026-108",
+            "Motivo": "Reposición parcial de seguridad",
+            "Proveedor_o_Destino": "Papelera Andina S.A.",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=4, hours=3)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 4,
+            "Insumo_Nombre": "Papel bond 75g - A4",
+            "Tipo_Movimiento": "SALIDA",
+            "Cantidad": 38,
+            "Unidad": "resmas",
+            "Documento_Referencia": "OT-4818",
+            "Motivo": "Impresión de memorias institucionales",
+            "Proveedor_o_Destino": "Prensa Offset 2 - Taller",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=3, hours=5)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 6,
+            "Insumo_Nombre": "Plancha térmica CTP 1030x770",
+            "Tipo_Movimiento": "ENTRADA",
+            "Cantidad": 24,
+            "Unidad": "unidades",
+            "Documento_Referencia": "OC-2026-112",
+            "Motivo": "Recepción de pedido de urgencia",
+            "Proveedor_o_Destino": "Distribuidora Gráfica Peruana",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=3, hours=1)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 6,
+            "Insumo_Nombre": "Plancha térmica CTP 1030x770",
+            "Tipo_Movimiento": "SALIDA",
+            "Cantidad": 8,
+            "Unidad": "unidades",
+            "Documento_Referencia": "OT-4821",
+            "Motivo": "Grabado de juego de planchas cuatricromía",
+            "Proveedor_o_Destino": "Área de Pre-Prensa CTP",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=2, hours=4)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 7,
+            "Insumo_Nombre": "Solvente ecológico de lavado",
+            "Tipo_Movimiento": "SALIDA",
+            "Cantidad": 3,
+            "Unidad": "litros",
+            "Documento_Referencia": "OT-4824",
+            "Motivo": "Lavado de rodillos y mantillas fin de turno",
+            "Proveedor_o_Destino": "Mantenimiento Prensa Offset",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=2, hours=1)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 8,
+            "Insumo_Nombre": "Cartulina folcote C12 - Pliego",
+            "Tipo_Movimiento": "ENTRADA",
+            "Cantidad": 300,
+            "Unidad": "pliegos",
+            "Documento_Referencia": "OC-2026-116",
+            "Motivo": "Ingreso por orden de compra programada",
+            "Proveedor_o_Destino": "Papelera Andina S.A.",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(days=1, hours=5)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 8,
+            "Insumo_Nombre": "Cartulina folcote C12 - Pliego",
+            "Tipo_Movimiento": "SALIDA",
+            "Cantidad": 85,
+            "Unidad": "pliegos",
+            "Documento_Referencia": "OT-4827",
+            "Motivo": "Tiraje de cajas plegadizas promocionales",
+            "Proveedor_o_Destino": "Prensa Offset 1 - Troquelado",
+        },
+        {
+            "Fecha_Operacion": (now_dt - timedelta(hours=6)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Insumo_ID": 3,
+            "Insumo_Nombre": "Barniz UV brillante",
+            "Tipo_Movimiento": "SALIDA",
+            "Cantidad": 5,
+            "Unidad": "kg",
+            "Documento_Referencia": "OT-4830",
+            "Motivo": "Acabado y protección de pliegos impresos",
+            "Proveedor_o_Destino": "Línea de Barnizado UV",
+        },
+    ]
+
+    columns = [
+        "Fecha_Operacion",
+        "Insumo_ID",
+        "Insumo_Nombre",
+        "Tipo_Movimiento",
+        "Cantidad",
+        "Unidad",
+        "Documento_Referencia",
+        "Motivo",
+        "Proveedor_o_Destino",
+    ]
+    df = pd.DataFrame(sample_movements, columns=columns)
+    df.to_excel(output_path, index=False, engine="openpyxl")
+    print(f"📄 Archivo Excel de movimientos generado en: {output_path}")
+    return output_path
 
 
 SALIDA_MOTIVOS_POR_CATEGORIA: dict[str, list[tuple[str, str]]] = {
@@ -393,6 +644,8 @@ def seed_database() -> None:
             db.add(insumo)
 
         db.commit()
+        generar_excel_muestra()
+        generar_excel_movimientos_muestra()
         print(
             "✅ Base de datos poblada exitosamente: 5 usuarios, 12 insumos y flujo real de ENTRADAS y SALIDAS."
         )
