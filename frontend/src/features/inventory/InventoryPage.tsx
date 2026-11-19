@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { RoleEnum } from "../../types";
 import { useAuth } from "../auth/hooks/useAuth";
+import { ImportExcelModal } from "./components/ImportExcelModal";
 import { InsumoFormModal } from "./components/InsumoFormModal";
 import { InventoryTable } from "./components/InventoryTable";
 import { MovementModal } from "./components/MovementModal";
 import { useInsumos } from "./hooks/useInsumos";
-import type { MovementType, SupplyItem } from "./types";
+import type {
+  ImportExcelResponse,
+  MovementType,
+  SupplyItem,
+} from "./types";
 
 export function InventoryPage() {
   const { user } = useAuth();
@@ -33,6 +38,7 @@ export function InventoryPage() {
   );
   const [isMovementModalOpen, setIsMovementModalOpen] =
     useState<boolean>(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
 
   async function handleSupplySaved(saved: SupplyItem, mode: "create" | "edit") {
     await reloadSupplies(saved.id);
@@ -48,6 +54,12 @@ export function InventoryPage() {
     notifyToast(
       `${type === "ENTRADA" ? "Entrada" : "Salida"} de "${supplyName}" registrada en Kardex.`,
     );
+  }
+
+  async function handleExcelImported(result: ImportExcelResponse) {
+    const firstImportedId = result.items?.[0]?.id ?? selectedSupply?.id;
+    await reloadSupplies(firstImportedId);
+    notifyToast(result.message);
   }
 
   return (
@@ -67,6 +79,13 @@ export function InventoryPage() {
           </p>
         </div>
         <div className="inventory-actions">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setIsImportModalOpen(true)}
+          >
+            <span aria-hidden="true">↑</span> Importar Excel
+          </button>
           <button
             type="button"
             className="btn-secondary"
@@ -124,6 +143,12 @@ export function InventoryPage() {
         onSelectSupply={setSelectedSupply}
         onClose={() => setIsMovementModalOpen(false)}
         onMovementCreated={handleMovementCreated}
+      />
+
+      <ImportExcelModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImported={handleExcelImported}
       />
     </div>
   );

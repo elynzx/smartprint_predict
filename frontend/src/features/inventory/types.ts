@@ -66,3 +66,22 @@ export interface MovementCreatedResponse {
   insumo_id: number;
   tipo: MovementType;
 }
+
+export interface ImportExcelResultItem {
+  id: number;
+  nombre: string;
+  categoria: string;
+  unidad: string;
+  stock_actual: number;
+  stock_minimo: number;
+  costo_unitario: number;
+  proveedor?: string | null;
+}
+
+export interface ImportExcelResponse {
+  message: string;
+  creados: number;
+  actualizados: number;
+  total_procesados: number;
+  items: ImportExcelResultItem[];
+}

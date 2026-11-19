@@ -1,6 +1,7 @@
 import { API_URL, apiRequest } from "../../../api/client";
 import type {
   CreateSupplyPayload,
+  ImportExcelResponse,
   MovementCreatedResponse,
   MovementRecord,
   MovementRequest,
@@ -290,4 +291,39 @@ export async function exportInventoryCsv(
   link.click();
   link.remove();
   window.URL.revokeObjectURL(url);
+}
+
+export async function importInventoryExcel(
+  token: string,
+  file: File,
+): Promise<ImportExcelResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_URL}/api/insumos/importar-excel`, {
+    method: "POST",
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as {
+      detail?: string;
+    } | null;
+    throw new Error(
+      body?.detail ?? `Error HTTP ${response.status} al importar archivo.`,
+    );
+  }
+
+  const result = (await response.json()) as ImportExcelResponse;
+  if (Array.isArray(result.items)) {
+    for (const item of result.items) {
+      if (item.id && item.proveedor) {
+        saveStoredSupplier(item.id, item.proveedor);
+      }
+    }
+  }
+  return result;
 }
