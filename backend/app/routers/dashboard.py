@@ -16,9 +16,7 @@ def _classify_priority_status(stock_actual: float, stock_minimo: float) -> str:
     if stock_minimo > 0 and stock_actual < 0.60 * stock_minimo:
         return "Crítico"
     if stock_actual < stock_minimo:
-        return "Alerta"
-    if stock_minimo > 0 and stock_actual < 1.15 * stock_minimo:
-        return "Revisión"
+        return "En Riesgo"
     return "Estable"
 
 
@@ -57,7 +55,9 @@ def get_dashboard_summary(
         select(Movimiento).where(Movimiento.tipo == TipoMovimientoEnum.SALIDA)
     ).all()
     total_salidas = sum(float(m.cantidad) for m in salidas)
-    prediccion_semanal_total = round(total_salidas / 8.5, 1) if total_salidas > 0 else 245.0
+    prediccion_semanal_total = (
+        round(total_salidas / 8.5, 1) if total_salidas > 0 else 245.0
+    )
 
     insumos_prioritarios = [
         {
@@ -86,15 +86,23 @@ def get_dashboard_summary(
         {
             "id": mov.id,
             "insumo_id": mov.insumo_id,
-            "insumo_nombre": mov.insumo.nombre
-            if mov.insumo
-            else f"Insumo #{mov.insumo_id}",
+            "insumo_nombre": (
+                mov.insumo.nombre
+                if mov.insumo
+                else f"Insumo #{mov.insumo_id}"
+            ),
             "unidad": mov.insumo.unidad if mov.insumo else "",
-            "tipo": mov.tipo.value if hasattr(mov.tipo, "value") else str(mov.tipo),
+            "tipo": (
+                mov.tipo.value
+                if hasattr(mov.tipo, "value")
+                else str(mov.tipo)
+            ),
             "cantidad": float(mov.cantidad),
             "documento_referencia": mov.documento_referencia,
             "fecha_operacion": mov.fecha_operacion.isoformat(),
-            "usuario_nombre": mov.usuario.nombre if mov.usuario else "Operador",
+            "usuario_nombre": (
+                mov.usuario.nombre if mov.usuario else "Operador"
+            ),
         }
         for mov in movimientos_recientes_db
     ]

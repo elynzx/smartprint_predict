@@ -25,6 +25,25 @@ def _estimate_depletion_days(
     return max(1, int(round((stock_actual / stock_minimo) * 12)))
 
 
+def _normalize_alert_state_filter(raw_filter: str | None) -> str | None:
+    if not raw_filter:
+        return None
+    cleaned = raw_filter.strip().lower()
+    if cleaned in {"critico", "crítico", "alta"}:
+        return "critico"
+    if cleaned in {
+        "revision",
+        "revisión",
+        "en revisión",
+        "alerta",
+        "en riesgo",
+        "riesgo",
+        "media",
+    }:
+        return "revision"
+    return None
+
+
 @router.get("")
 def list_active_alerts(
     db: DbSession,
@@ -43,23 +62,18 @@ def list_active_alerts(
         .order_by(Insumo.stock_actual)
     ).all()
 
-    normalized_filter = estado.strip().lower() if estado else None
-    if normalized_filter == "crítico":
-        normalized_filter = "critico"
-    elif normalized_filter == "revisión":
-        normalized_filter = "revision"
+    normalized_filter = _normalize_alert_state_filter(estado)
 
     alerts: list[dict[str, object]] = []
     for insumo in insumos:
         stock_actual = float(insumo.stock_actual)
         stock_minimo = float(insumo.stock_minimo)
         deficit = round(max(0.0, stock_minimo - stock_actual), 2)
-        is_critical = stock_actual < 0.60 * stock_minimo
+        is_critical = stock_minimo > 0 and stock_actual < 0.60 * stock_minimo
         estado_alerta = "critico" if is_critical else "revision"
+        estado_label = "Crítico" if is_critical else "En Riesgo"
 
-        if normalized_filter in {"critico", "revision"} and (
-            estado_alerta != normalized_filter
-        ):
+        if normalized_filter is not None and estado_alerta != normalized_filter:
             continue
 
         try:
@@ -83,6 +97,7 @@ def list_active_alerts(
                 "deficit": deficit,
                 "dias_agotamiento": dias_agotamiento,
                 "estado_alerta": estado_alerta,
+                "estado": estado_label,
                 "prioridad": "Alta" if is_critical else "Media",
             }
         )
