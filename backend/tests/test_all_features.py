@@ -1,7 +1,9 @@
+import io
 import os
 import sys
 from datetime import UTC, datetime, timedelta
 
+import pandas as pd
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
@@ -226,3 +228,71 @@ def test_flujo_transaccional_kardex_exitoso():
     resp_salida = client.post("/api/movimientos", json=payload_salida, headers=headers)
     assert resp_salida.status_code == status.HTTP_200_OK
     assert resp_salida.json()["saldo_resultante"] == 120
+
+
+# --- 7. IMPORTACIÓN EXITOSA DE MOVIMIENTOS VÍA EXCEL ---
+def test_importar_movimientos_excel_exitoso():
+    token = get_token_for("admin@test.pe")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    data = {
+        "Insumo_ID": [1],
+        "Tipo": ["ENTRADA"],
+        "Cantidad": [40],
+        "Motivo": ["Ingreso masivo por plantilla"],
+        "Documento_Referencia": ["OC-EXCEL-01"],
+        "Proveedor": ["Papelera Andina S.A."],
+    }
+    df = pd.DataFrame(data)
+    excel_buffer = io.BytesIO()
+    df.to_excel(excel_buffer, index=False, engine="openpyxl")
+    excel_buffer.seek(0)
+
+    files = {
+        "file": (
+            "movimientos_test.xlsx",
+            excel_buffer,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+    }
+
+    response = client.post(
+        "/api/movimientos/importar-excel", headers=headers, files=files
+    )
+    assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED]
+
+    res_json = response.json()
+    assert res_json is not None
+    assert "detail" not in res_json
+
+
+# --- 8. FRENO ANTINEGATIVO ATÓMICO EN IMPORTACIÓN EXCEL ---
+def test_importar_movimientos_excel_freno_antinegativo():
+    token = get_token_for("admin@test.pe")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    data = {
+        "Insumo_ID": [1],
+        "Tipo": ["SALIDA"],
+        "Cantidad": [500],
+        "Motivo": ["Salida excedida masiva"],
+    }
+    df = pd.DataFrame(data)
+    excel_buffer = io.BytesIO()
+    df.to_excel(excel_buffer, index=False, engine="openpyxl")
+    excel_buffer.seek(0)
+
+    files = {
+        "file": (
+            "movimientos_excedidos.xlsx",
+            excel_buffer,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+    }
+
+    response = client.post(
+        "/api/movimientos/importar-excel", headers=headers, files=files
+    )
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert "Stock insuficiente" in str(response.json())
