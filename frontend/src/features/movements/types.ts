@@ -51,3 +51,20 @@ export interface MovementsQueryParams {
   insumo_id?: number;
   tipo?: MovementType | string;
 }
+
+export interface ImportedMovementItem {
+  id: number;
+  insumo_id: number;
+  insumo_nombre: string;
+  tipo: MovementType;
+  cantidad: number;
+  saldo_resultante: number;
+}
+
+export interface ImportMovementsExcelResponse {
+  message: string;
+  total_importados: number;
+  entradas: number;
+  salidas: number;
+  items: ImportedMovementItem[];
+}

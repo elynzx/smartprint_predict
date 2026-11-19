@@ -1,5 +1,6 @@
-import { apiRequest } from "../../../api/client";
+import { API_URL, apiRequest } from "../../../api/client";
 import type {
+  ImportMovementsExcelResponse,
   MovementHistoryItem,
   MovementRequest,
   MovementResponse,
@@ -78,4 +79,33 @@ export async function fetchMovements(
     limit: Number(raw.limit ?? limit),
     total_pages: Number(raw.total_pages ?? 1),
   };
+}
+
+export async function importMovementsExcel(
+  file: File,
+  token?: string | null,
+): Promise<ImportMovementsExcelResponse> {
+  const authToken = resolveStoredToken(token);
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_URL}/api/movimientos/importar-excel`, {
+    method: "POST",
+    headers: {
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as {
+      detail?: string;
+    } | null;
+    throw new Error(
+      body?.detail ??
+        `Error HTTP ${response.status} al importar movimientos.`,
+    );
+  }
+
+  return (await response.json()) as ImportMovementsExcelResponse;
 }

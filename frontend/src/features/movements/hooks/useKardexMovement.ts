@@ -320,5 +320,13 @@ export function useKardexMovement() {
     handleSelectSupply,
     handleSubmitMovement,
     resetFormFields,
+    showToast,
+    reloadMovementsAndSupplies: async () => {
+      setPage(1);
+      await Promise.all([
+        loadSuppliesCatalog(selectedSupply?.id),
+        loadPaginatedMovements(1, limit),
+      ]);
+    },
   };
 }

@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LoadingSpinner } from "../../components/ui/LoadingSpinner";
 import { formatNumber } from "../inventory/services/inventoryService";
+import { ImportMovementsExcelModal } from "./components/ImportMovementsExcelModal";
 import { MovementForm } from "./components/MovementForm";
 import { MovementPreviewCard } from "./components/MovementPreviewCard";
 import { MovementsPagination } from "./components/MovementsPagination";
 import { useKardexMovement } from "./hooks/useKardexMovement";
+import type { ImportMovementsExcelResponse } from "./types";
 
 function formatOperationDate(isoString: string): string {
   const date = new Date(isoString);
@@ -54,7 +57,16 @@ export function MovementsPage() {
     handleSelectSupply,
     handleSubmitMovement,
     resetFormFields,
+    showToast,
+    reloadMovementsAndSupplies,
   } = useKardexMovement();
+
+  const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
+
+  async function handleMovementsImported(result: ImportMovementsExcelResponse) {
+    await reloadMovementsAndSupplies();
+    showToast(result.message);
+  }
 
   return (
     <div className="inventory-view">
@@ -73,9 +85,18 @@ export function MovementsPage() {
           </p>
         </div>
 
-        <Link to="/app/inventory" className="btn-secondary link-btn">
-          ← Inventario
-        </Link>
+        <div className="inventory-actions">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setIsImportModalOpen(true)}
+          >
+            <span aria-hidden="true">↑</span> Importar Excel
+          </button>
+          <Link to="/app/inventory" className="btn-secondary link-btn">
+            ← Inventario
+          </Link>
+        </div>
       </header>
 
       {isLoadingSupplies ? (
@@ -225,6 +246,12 @@ export function MovementsPage() {
           </section>
         </>
       )}
+
+      <ImportMovementsExcelModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImported={handleMovementsImported}
+      />
     </div>
   );
 }
