@@ -19,7 +19,7 @@ export function AlertCard({ alert }: AlertCardProps) {
     ? "border-l-4 border-l-[#EF4444] alert-card-critical"
     : "border-l-4 border-l-[#F59E0B] alert-card-review";
 
-  const statusBadgeVariant = isCritical ? "Crítico" : "Revisión";
+  const statusBadgeVariant = isCritical ? "Crítico" : "En Riesgo";
 
   const depletionLabel =
     alert.dias_agotamiento !== null
@@ -28,7 +28,9 @@ export function AlertCard({ alert }: AlertCardProps) {
 
   function handleGenerateReplenishment() {
     const replenishQty =
-      alert.deficit > 0 ? Math.ceil(alert.deficit) : Math.ceil(alert.stock_minimo);
+      alert.deficit > 0
+        ? Math.ceil(alert.deficit)
+        : Math.ceil(alert.stock_minimo);
     navigate(
       `/app/movements?insumo_id=${alert.insumo_id}&type=ENTRADA&quantity=${replenishQty}`,
     );

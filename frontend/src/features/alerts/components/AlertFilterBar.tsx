@@ -38,7 +38,7 @@ export function AlertFilterBar({
         }
         onClick={() => onSelectFilter("critico")}
       >
-        <i className="status-dot dot-critical" /> Críticas (Rojo) (
+        <i className="status-dot dot-critical" /> Crítico (Rojo) (
         {criticalCount})
       </button>
 
@@ -49,7 +49,7 @@ export function AlertFilterBar({
         }
         onClick={() => onSelectFilter("revision")}
       >
-        <i className="status-dot dot-warning" /> En Revisión (Ámbar) (
+        <i className="status-dot dot-warning" /> En Riesgo (Ámbar) (
         {reviewCount})
       </button>
     </div>

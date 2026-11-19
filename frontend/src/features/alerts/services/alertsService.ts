@@ -38,19 +38,24 @@ function normalizeSeverity(
   stockActual?: number,
   stockMinimo?: number,
 ): AlertSeverity {
-  const normalized = (rawEstado ?? "").trim().toLowerCase();
-  if (normalized === "critico" || normalized === "crítico") {
-    return "critico";
-  }
-  if (normalized === "revision" || normalized === "revisión") {
-    return "revision";
-  }
   if (
     typeof stockActual === "number" &&
     typeof stockMinimo === "number" &&
     stockMinimo > 0
   ) {
     return stockActual < 0.6 * stockMinimo ? "critico" : "revision";
+  }
+  const normalized = (rawEstado ?? "").trim().toLowerCase();
+  if (normalized === "critico" || normalized === "crítico") {
+    return "critico";
+  }
+  if (
+    normalized === "revision" ||
+    normalized === "revisión" ||
+    normalized === "alerta" ||
+    normalized === "en riesgo"
+  ) {
+    return "revision";
   }
   return rawPrioridad === "Alta" ? "critico" : "revision";
 }
