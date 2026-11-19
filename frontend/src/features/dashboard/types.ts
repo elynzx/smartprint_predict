@@ -1,8 +1,4 @@
-export type PrioritySupplyStatus =
-  | "Crítico"
-  | "Alerta"
-  | "Estable"
-  | "Revisión";
+export type PrioritySupplyStatus = "Crítico" | "En Riesgo" | "Estable";
 
 export interface PrioritySupplyItem {
   id: number;

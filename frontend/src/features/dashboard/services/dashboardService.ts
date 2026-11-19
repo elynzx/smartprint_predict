@@ -35,10 +35,7 @@ export function classifyPriorityStatus(
     return "Crítico";
   }
   if (currentStock < minimumStock) {
-    return "Alerta";
-  }
-  if (minimumStock > 0 && currentStock < 1.15 * minimumStock) {
-    return "Revisión";
+    return "En Riesgo";
   }
   return "Estable";
 }
@@ -99,10 +96,8 @@ export function buildEightWeekTrend(weeklyBase = 240): WeeklyTrendPoint[] {
 function buildPrioritySupplies(supplies: SupplyItem[]): PrioritySupplyItem[] {
   return [...supplies]
     .sort((a, b) => {
-      const ratioA =
-        a.stock_minimo > 0 ? a.stock_actual / a.stock_minimo : 999;
-      const ratioB =
-        b.stock_minimo > 0 ? b.stock_actual / b.stock_minimo : 999;
+      const ratioA = a.stock_minimo > 0 ? a.stock_actual / a.stock_minimo : 999;
+      const ratioB = b.stock_minimo > 0 ? b.stock_actual / b.stock_minimo : 999;
       return ratioA - ratioB;
     })
     .map((item) => ({
@@ -133,6 +128,10 @@ export async function getDashboardSummary(
     );
     return {
       ...summary,
+      insumos_prioritarios: (summary.insumos_prioritarios ?? []).map((item) => ({
+        ...item,
+        estado: classifyPriorityStatus(item.stock_actual, item.stock_minimo),
+      })),
       distribucion_categorias:
         summary.distribucion_categorias?.length > 0
           ? summary.distribucion_categorias

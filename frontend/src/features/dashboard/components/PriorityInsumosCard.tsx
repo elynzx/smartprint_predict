@@ -2,18 +2,21 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import { formatNumber } from "../../inventory/services/inventoryService";
+import { classifyPriorityStatus } from "../services/dashboardService";
 import type { PrioritySupplyItem, PrioritySupplyStatus } from "../types";
 
 export interface PriorityInsumosCardProps {
   items: PrioritySupplyItem[];
 }
 
-const FILTER_TABS: Array<"Todos" | PrioritySupplyStatus> = [
-  "Todos",
-  "Crítico",
-  "Alerta",
-  "Revisión",
-  "Estable",
+const FILTER_TABS: Array<{
+  key: "Todos" | PrioritySupplyStatus;
+  label: string;
+}> = [
+  { key: "Todos", label: "Todos" },
+  { key: "Crítico", label: "Crítico (Rojo)" },
+  { key: "En Riesgo", label: "En Riesgo (Ámbar)" },
+  { key: "Estable", label: "Estable (Verde)" },
 ];
 
 export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
@@ -21,10 +24,15 @@ export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
     "Todos" | PrioritySupplyStatus
   >("Todos");
 
+  const normalizedItems = items.map((item) => ({
+    ...item,
+    estado: classifyPriorityStatus(item.stock_actual, item.stock_minimo),
+  }));
+
   const filteredItems =
     statusFilter === "Todos"
-      ? items
-      : items.filter((item) => item.estado === statusFilter);
+      ? normalizedItems
+      : normalizedItems.filter((item) => item.estado === statusFilter);
 
   return (
     <section className="dashboard-priority-card bg-white border border-[#E8EDF5] rounded-[12px]">
@@ -32,7 +40,7 @@ export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
         <div>
           <h2 className="detail-title text-[#17233D]">Estado de Materiales</h2>
           <small className="muted text-[#75819A]">
-            Priorice los materiales en estado Crítico o Alerta.
+            Priorice los materiales en estado Crítico o En Riesgo.
           </small>
         </div>
 
@@ -44,14 +52,16 @@ export function PriorityInsumosCard({ items }: PriorityInsumosCardProps) {
       <div className="inventory-category-pills priority-filter-bar">
         {FILTER_TABS.map((tab) => (
           <button
-            key={tab}
+            key={tab.key}
             type="button"
             className={
-              statusFilter === tab ? "category-pill active" : "category-pill"
+              statusFilter === tab.key
+                ? "category-pill active"
+                : "category-pill"
             }
-            onClick={() => setStatusFilter(tab)}
+            onClick={() => setStatusFilter(tab.key)}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </div>
