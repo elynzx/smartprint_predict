@@ -9,7 +9,7 @@ import {
 } from "../services/commercialService";
 import type { CommercialSupplyItem } from "../types";
 
-const AVAILABILITY_PAGE_SIZE = 6;
+const AVAILABILITY_PAGE_SIZE = 8;
 
 export interface AvailabilityListProps {
   items: CommercialSupplyItem[];

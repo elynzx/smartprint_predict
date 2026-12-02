@@ -89,7 +89,6 @@ export function AlertCard({ alert }: AlertCardProps) {
           className="btn-primary bg-[#0F52BA]"
           onClick={handleGenerateReplenishment}
         >
-          <ShoppingCart size={17} aria-hidden="true" />
           <span>Generar Reposición</span>
         </button>
       </div>

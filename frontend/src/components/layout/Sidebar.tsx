@@ -160,11 +160,6 @@ export function Sidebar({ alertCount }: SidebarProps) {
       </nav>
 
       <div className="sidebar-bottom">
-        <div className="ai-status-pill">
-          <Sparkles size={15} strokeWidth={2.2} aria-hidden="true" />
-          <span>Asistente IA activo</span>
-        </div>
-
         {user && (
           <div className="sidebar-user-card">
             <div className="sidebar-user-info">

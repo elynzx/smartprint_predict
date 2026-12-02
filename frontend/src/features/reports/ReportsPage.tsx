@@ -14,7 +14,7 @@ import {
 } from "../inventory/services/inventoryService";
 import type { SupplyItem } from "../inventory/types";
 
-const REPORTS_PAGE_SIZE = 7;
+const REPORTS_PAGE_SIZE = 9;
 
 export function ReportsPage() {
   const { token } = useAuth();

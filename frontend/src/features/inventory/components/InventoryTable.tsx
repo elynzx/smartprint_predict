@@ -13,7 +13,7 @@ import {
 import type { SupplyItem, SupplyStatus } from "../types";
 import { InventoryRow } from "./InventoryRow";
 
-const INVENTORY_PAGE_SIZE = 7;
+const INVENTORY_PAGE_SIZE = 9;
 
 export interface InventoryTableProps {
   supplies: SupplyItem[];
