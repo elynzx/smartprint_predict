@@ -104,7 +104,9 @@ select {
   font-weight: 600;
   text-decoration: none;
   border-radius: 9px;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
 }
 .menu-link-main {
   display: inline-flex;
@@ -205,7 +207,9 @@ select {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
 }
 .sidebar-logout-btn:hover {
   background: #fee2e2;
@@ -727,7 +731,7 @@ h1 {
   --warehouse-stable: #10b981;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 28px;
   width: 100%;
   flex: 1;
   min-height: 0;
@@ -760,10 +764,10 @@ h1 {
   background-color: var(--warehouse-stable);
 }
 .inventory-view .kpi-grid .kpi-card:nth-child(2) .kpi-value {
-  color: var(--warehouse-critical);
+  color: black;
 }
 .inventory-view .kpi-grid .kpi-card:nth-child(3) .kpi-value {
-  color: var(--warehouse-risk);
+  color: black;
 }
 .kpi-grid .kpi-card:last-child small a {
   color: #64748b;
@@ -806,7 +810,9 @@ h1 {
   font-size: 13.5px;
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(15, 82, 186, 0.2);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .btn-primary:hover {
   background: #0d47a1;
@@ -1324,7 +1330,9 @@ h1 {
   font-weight: 700;
   cursor: pointer;
   margin-left: 5px;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
 }
 .row-action-btn:hover {
   background: #e9f1ff;
@@ -1512,7 +1520,7 @@ h1 {
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 28px;
 }
 .kpi-card {
   background: #ffffff;
@@ -1572,7 +1580,7 @@ h1 {
 .dashboard-workspace-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
+  gap: 30px;
   align-items: stretch;
   flex: 1;
   min-height: 0;
@@ -1589,7 +1597,7 @@ h1 {
   background: #ffffff;
   border: 1px solid #e8edf5;
   border-radius: 12px;
-  padding: 14px 18px;
+  padding: 18px 24px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1603,10 +1611,10 @@ h1 {
   background: #ffffff;
   border: 1px solid #e8edf5;
   border-radius: 12px;
-  padding: 16px 20px;
+  padding: 18px 24px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -1688,7 +1696,7 @@ h1 {
   background: #f8faff;
   border: 1px solid #e8edf5;
   border-radius: 9px;
-  padding: 17px 18px;
+  padding: 12px 18px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1741,7 +1749,7 @@ h1 {
   background: #ffffff;
   border: 1px solid #e8edf5;
   border-radius: 12px;
-  padding: 18px 22px 0;
+  padding: 18px 28px 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1886,7 +1894,7 @@ h1 {
   grid-template-columns: minmax(0, 0.6fr) minmax(80px, 0.6fr) 210px;
   align-items: center;
   gap: 16px;
-  padding: 22px 18px;
+  padding: 20px 18px;
   width: 100%;
   box-sizing: border-box;
   border-bottom: 1px solid #eef2f8;
