@@ -73,6 +73,11 @@ export function DashboardPage() {
     );
   }, [summary, selectedSupplyId]);
 
+  const selectedSupplyPrediction =
+    selectedSupply && selectedPrediction?.insumo_id === selectedSupply.id
+      ? selectedPrediction
+      : null;
+
   useEffect(() => {
     if (!token || !selectedSupply || !isAdmin) {
       setSelectedPrediction(null);
@@ -81,6 +86,7 @@ export function DashboardPage() {
     }
 
     let isMounted = true;
+    setSelectedPrediction(null);
     setIsLoadingPrediction(true);
 
     getPrediction(selectedSupply.id, 30, token)
@@ -147,14 +153,14 @@ export function DashboardPage() {
                 data={summary.tendencia_semanal}
                 weeklyPredictionTotal={summary.prediccion_semanal_total}
                 referenceSupply={selectedSupply}
-                prediction={selectedPrediction}
+                prediction={selectedSupplyPrediction}
                 isLoadingPrediction={isLoadingPrediction}
               />
 
               <WarehouseHealthCard
                 items={summary.insumos_prioritarios}
                 selectedSupply={selectedSupply}
-                prediction={selectedPrediction}
+                prediction={selectedSupplyPrediction}
                 isLoadingPrediction={isLoadingPrediction}
                 canViewPredictions={isAdmin}
               />

@@ -73,8 +73,8 @@ export function KpiGrid({
 
       <article className="kpi-card bg-white border border-[#E8EDF5] rounded-[12px]">
         <div className="kpi-card-top">
-          <span className="metric-label">Compra sugerida (7d)</span>
-          <span className="kpi-tag tag-cyan">Prioridad #1</span>
+          <span className="metric-label">Compra sugerida (7 días)</span>
+          <span className="kpi-tag tag-cyan">Global · prioridad #1</span>
         </div>
         <strong className="kpi-value font-mono tabular-nums text-[#00A4E4]">
           {formatNumber(suggestedWeeklyPurchaseQty)}{" "}
@@ -92,7 +92,7 @@ export function KpiGrid({
               </Link>
             </>
           ) : (
-            "Estimado para esta semana"
+            "Recomendación global para los próximos 7 días"
           )}
         </small>
       </article>

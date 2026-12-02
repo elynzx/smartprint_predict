@@ -53,6 +53,7 @@ export function WarehouseHealthCard({
     prediction && prediction.consumo_estimado_30d > 0
       ? Math.round(prediction.consumo_estimado_30d)
       : 0;
+  const hasThirtyDayProjection = projected30d > 0;
 
   const suggestedOrderQty = selectedSupply
     ? projected30d > 0
@@ -75,27 +76,13 @@ export function WarehouseHealthCard({
       ? Math.round(prediction.dias_cobertura)
       : null;
 
-  const decisionSummary = (() => {
-    if (!selectedSupply) {
-      return "Seleccione un material en la lista para ver su recomendación de compra.";
-    }
-    if (isLoadingPrediction) {
-      return "Calculando recomendación para el material seleccionado...";
-    }
-    if (selectedStatus === "Crítico") {
-      return coverageDays !== null
-        ? `Prioridad alta: el stock alcanza aprox. para ${coverageDays} días. Conviene pedir ${formatNumber(Math.max(1, suggestedOrderQty))} ${selectedSupply.unidad}.`
-        : `Prioridad alta: está por debajo del mínimo. Falta reponer al menos ${formatNumber(Math.max(1, minDeficit))} ${selectedSupply.unidad}.`;
-    }
-    if (selectedStatus === "En Riesgo") {
-      return coverageDays !== null
-        ? `Programar reposición pronto: cobertura estimada de ${coverageDays} días. Pedido sugerido: ${formatNumber(Math.max(1, suggestedOrderQty))} ${selectedSupply.unidad}.`
-        : `Stock por debajo del mínimo recomendado. Conviene reponer ${formatNumber(Math.max(1, minDeficit))} ${selectedSupply.unidad}.`;
-    }
-    return coverageDays !== null
-      ? `Stock saludable para aprox. ${coverageDays} días. No requiere compra inmediata.`
-      : "Stock por encima del mínimo de seguridad. Sin necesidad de compra inmediata.";
-  })();
+  const decisionSummary = isLoadingPrediction
+    ? "Actualizando proyección a 30 días."
+    : selectedStatus === "Crítico"
+      ? "Stock crítico · reposición prioritaria."
+      : selectedStatus === "En Riesgo"
+        ? "Stock en riesgo · programar reposición."
+        : "Stock estable · sin compra inmediata.";
 
   const needsOrder = selectedStatus !== "Estable" && suggestedOrderQty > 0;
 
@@ -170,7 +157,7 @@ export function WarehouseHealthCard({
             </div>
 
             <div className="decision-metric-chip">
-              <span>Cobertura</span>
+              <span>Cobertura estimada</span>
               <strong className="tabular-nums">
                 {isLoadingPrediction
                   ? "..."
@@ -181,7 +168,11 @@ export function WarehouseHealthCard({
             </div>
 
             <div className="decision-metric-chip">
-              <span>Pedido sugerido</span>
+              <span>
+                {hasThirtyDayProjection
+                  ? "Pedido sugerido · 30 días"
+                  : "Reposición mínima"}
+              </span>
               <strong className="tabular-nums">
                 {needsOrder
                   ? `${formatNumber(suggestedOrderQty)} ${selectedSupply.unidad}`
@@ -220,8 +211,9 @@ export function WarehouseHealthCard({
               >
                 <ShoppingCart size={15} aria-hidden="true" />
                 <span>
-                  Registrar compra ({formatNumber(suggestedOrderQty)}{" "}
-                  {selectedSupply.unidad})
+                  Registrar compra (
+                  {hasThirtyDayProjection ? "30 días · " : "mínimo · "}
+                  {formatNumber(suggestedOrderQty)} {selectedSupply.unidad})
                 </span>
               </Link>
             ) : (

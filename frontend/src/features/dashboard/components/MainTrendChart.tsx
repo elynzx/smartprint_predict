@@ -149,6 +149,15 @@ export function MainTrendChart({
   const activePoint =
     hoveredIndex !== null ? points[hoveredIndex] : points[points.length - 1];
 
+  const hasThirtyDayProjection = Boolean(
+    referenceSupply &&
+      prediction &&
+      prediction.insumo_id === referenceSupply.id &&
+      prediction.tasa_consumo_diaria > 0 &&
+      prediction.consumo_estimado_30d > 0 &&
+      (prediction.historico_chart_data.length > 0 ||
+        prediction.estimacion_chart_data.length > 0),
+  );
   const unitLabel = referenceSupply?.unidad ?? "unidades";
   const supplyTitle = referenceSupply?.nombre ?? "Material seleccionado";
 
@@ -161,8 +170,8 @@ export function MainTrendChart({
           </h2>
           <small className="muted text-[#75819A]">
             {isLoadingPrediction
-              ? "Actualizando datos de consumo..."
-              : "Uso histórico frente a lo estimado para el material seleccionado."}
+              ? "Actualizando proyección..."
+              : "Consumo histórico y estimado del material seleccionado."}
           </small>
         </div>
 
@@ -171,7 +180,8 @@ export function MainTrendChart({
             <i className="chart-line-real" /> Uso real
           </span>
           <span>
-            <i className="chart-line-forecast" /> Uso estimado
+            <i className="chart-line-forecast" /> Consumo estimado
+            {hasThirtyDayProjection ? " · 30 días" : ""}
           </span>
         </div>
       </div>
@@ -242,6 +252,14 @@ export function MainTrendChart({
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
             >
+              <title>
+                {point.week}:{" "}
+                {point.realConsumption !== null
+                  ? `Consumo real ${formatNumber(point.realConsumption)} ${unitLabel}; `
+                  : ""}
+                Consumo estimado {formatNumber(point.projectedConsumption)}{" "}
+                {unitLabel}
+              </title>
               <circle
                 cx={x}
                 cy={y}
@@ -289,7 +307,7 @@ export function MainTrendChart({
             </strong>
           </span>
           <span className="tabular-nums">
-            Estimado:{" "}
+            Consumo estimado:{" "}
             <strong className="text-[#00A4E4]">
               {formatNumber(activePoint.projectedConsumption)} {unitLabel}
             </strong>

@@ -7,7 +7,7 @@ import { formatNumber } from "../../inventory/services/inventoryService";
 import { classifyPriorityStatus } from "../services/dashboardService";
 import type { PrioritySupplyItem, PrioritySupplyStatus } from "../types";
 
-const DASHBOARD_PAGE_SIZE = 5;
+const DASHBOARD_PAGE_SIZE = 6;
 
 export interface PriorityInsumosCardProps {
   items: PrioritySupplyItem[];
@@ -75,7 +75,6 @@ export function PriorityInsumosCard({
       </div>
 
       <div className="toolbar-group">
-        <span className="toolbar-label">Filtrar por estado</span>
         <div
           className="inventory-category-pills"
           role="group"
@@ -170,7 +169,7 @@ export function PriorityInsumosCard({
                       </strong>
                       <span className="tabular-nums">
                         {" "}
-                        / {formatNumber(item.stock_minimo)} {item.unidad}
+                        / mín. {formatNumber(item.stock_minimo)} {item.unidad}
                       </span>
                     </div>
                     <div
