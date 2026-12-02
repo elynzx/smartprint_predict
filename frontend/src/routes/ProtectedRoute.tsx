@@ -9,13 +9,17 @@ export interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
-  const { user, isLoading } = useAuth();
+  const { user, token, isLoading } = useAuth();
 
   if (isLoading) {
-    return <LoadingSpinner label="Verificando sesión..." />;
+    return (
+      <main className="login-page">
+        <LoadingSpinner label="Verificando sesión..." />
+      </main>
+    );
   }
 
-  if (!user) {
+  if (!user || !token) {
     return <Navigate to="/login" replace />;
   }
 

@@ -1,17 +1,26 @@
 import { FormEvent, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { LoadingSpinner } from "../../../components/ui/LoadingSpinner";
 import { RoleEnum } from "../../../types";
 import { useAuth } from "../hooks/useAuth";
 
 export function LoginForm() {
-  const { user, login } = useAuth();
+  const { user, token, isLoading, login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  if (user) {
+  if (isLoading) {
+    return (
+      <main className="login-page">
+        <LoadingSpinner label="Verificando sesión..." />
+      </main>
+    );
+  }
+
+  if (user && token) {
     return (
       <Navigate
         to={

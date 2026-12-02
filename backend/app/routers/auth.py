@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Form, HTTPException, Request, status
+from fastapi import APIRouter, Body, Depends, Form, HTTPException, Request, status
 from pydantic import ValidationError
 from sqlalchemy import func, select
 
-from app.core.deps import DbSession
+from app.core.deps import DbSession, get_current_user
 from app.core.security import create_access_token, verify_password
 from app.models.usuario import Usuario
 from app.schemas.auth import LoginRequest, LoginResponse, UserResponse
@@ -58,4 +58,16 @@ async def login(
         user=UserResponse(
             id=user.id, nombre=user.nombre, email=user.email, rol=user.rol
         ),
+    )
+
+
+@router.get("/me", response_model=UserResponse)
+def get_me(
+    current_user: Annotated[Usuario, Depends(get_current_user)],
+) -> UserResponse:
+    return UserResponse(
+        id=current_user.id,
+        nombre=current_user.nombre,
+        email=current_user.email,
+        rol=current_user.rol,
     )
