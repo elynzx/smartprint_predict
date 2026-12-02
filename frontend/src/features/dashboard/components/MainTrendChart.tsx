@@ -85,16 +85,16 @@ export function MainTrendChart({
       ? [point.realConsumption, point.projectedConsumption]
       : [point.projectedConsumption],
   );
-  const maxValue = Math.max(...allValues, 100) * 1.12;
-  const minValue = Math.max(0, Math.min(...allValues) * 0.78);
+  const maxValue = Math.max(...allValues, 5) * 1.18;
+  const minValue = Math.max(0, Math.min(...allValues) * 0.72);
   const range = Math.max(1, maxValue - minValue);
 
   const chartWidth = 760;
-  const chartHeight = 220;
-  const padLeft = 48;
-  const padRight = 24;
-  const padTop = 22;
-  const padBottom = 38;
+  const chartHeight = 185;
+  const padLeft = 44;
+  const padRight = 22;
+  const padTop = 18;
+  const padBottom = 32;
   const innerWidth = chartWidth - padLeft - padRight;
   const innerHeight = chartHeight - padTop - padBottom;
 
