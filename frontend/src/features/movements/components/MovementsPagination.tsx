@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
 export interface MovementsPaginationProps {
   page: number;
   limit: number;
@@ -36,15 +38,12 @@ export function MovementsPagination({
       role="navigation"
       aria-label="Paginación de movimientos"
     >
-      <span className="pagination-summary text-[#75819A]">
+      <span className="pagination-summary text-[#64748B]">
         Mostrando{" "}
-        <strong className="font-mono tabular-nums text-[#17233D]">
+        <strong className="tabular-nums text-[#17233D]">
           {startRecord}-{endRecord}
         </strong>{" "}
-        de{" "}
-        <strong className="font-mono tabular-nums text-[#17233D]">
-          {total}
-        </strong>{" "}
+        de <strong className="tabular-nums text-[#17233D]">{total}</strong>{" "}
         registros
       </span>
 
@@ -55,7 +54,8 @@ export function MovementsPagination({
           disabled={page <= 1 || isLoading}
           onClick={() => onPageChange(page - 1)}
         >
-          Anterior
+          <ChevronLeft size={16} aria-hidden="true" />
+          <span>Anterior</span>
         </button>
 
         {pageNumbers.map((pageNum) => {
@@ -84,7 +84,8 @@ export function MovementsPagination({
           disabled={page >= safeTotalPages || isLoading}
           onClick={() => onPageChange(page + 1)}
         >
-          Siguiente
+          <span>Siguiente</span>
+          <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
     </div>

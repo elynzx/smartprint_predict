@@ -1,4 +1,7 @@
+import { ArrowLeftRight, Pencil, Search } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import { LoadingSpinner } from "../../../components/ui/LoadingSpinner";
+import { Pagination } from "../../../components/ui/Pagination";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import {
   formatCurrency,
@@ -10,6 +13,8 @@ import {
 import type { SupplyItem, SupplyStatus } from "../types";
 import { InventoryRow } from "./InventoryRow";
 
+const INVENTORY_PAGE_SIZE = 7;
+
 export interface InventoryTableProps {
   supplies: SupplyItem[];
   selectedSupply: SupplyItem | null;
@@ -18,6 +23,7 @@ export interface InventoryTableProps {
   categoryFilter: string;
   isLoading: boolean;
   canEdit: boolean;
+  toolbarActions?: ReactNode;
   onSearchChange: (query: string) => void;
   onCategoryChange: (category: string) => void;
   onSelectSupply: (supply: SupplyItem) => void;
@@ -39,12 +45,25 @@ export function InventoryTable({
   categoryFilter,
   isLoading,
   canEdit,
+  toolbarActions,
   onSearchChange,
   onCategoryChange,
   onSelectSupply,
   onOpenEdit,
   onOpenMovement,
 }: InventoryTableProps) {
+  const [page, setPage] = useState<number>(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, categoryFilter, supplies.length]);
+
+  const startIdx = (page - 1) * INVENTORY_PAGE_SIZE;
+  const paginatedSupplies = supplies.slice(
+    startIdx,
+    startIdx + INVENTORY_PAGE_SIZE,
+  );
+
   const detailStatus = selectedSupply
     ? getSupplyStatus(selectedSupply.stock_actual, selectedSupply.stock_minimo)
     : null;
@@ -65,33 +84,57 @@ export function InventoryTable({
 
   return (
     <>
-      <div className="inventory-filters">
-        <div className="inventory-search-wrapper">
-          <input
-            type="search"
-            className="availability-search-input"
-            placeholder="Buscar material..."
-            value={searchQuery}
-            onChange={(event) => onSearchChange(event.target.value)}
-            aria-label="Filtrar insumos"
-          />
+      <div className="page-toolbar">
+        <div className="toolbar-group inventory-search-group">
+          <span className="toolbar-label">Buscar material</span>
+          <div className="inventory-search-wrapper">
+            <Search
+              size={16}
+              className="search-input-icon"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              className="availability-search-input with-left-icon"
+              placeholder="Nombre o código..."
+              value={searchQuery}
+              onChange={(event) => onSearchChange(event.target.value)}
+              aria-label="Buscar material por nombre o código"
+            />
+          </div>
         </div>
-        <div className="inventory-category-pills">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              className={
-                categoryFilter === category
-                  ? "category-pill active"
-                  : "category-pill"
-              }
-              onClick={() => onCategoryChange(category)}
-            >
-              {category}
-            </button>
-          ))}
+
+        <div className="toolbar-group">
+          <span className="toolbar-label">Filtrar por categoría</span>
+          <div
+            className="inventory-category-pills"
+            role="group"
+            aria-label="Filtrar por categoría"
+          >
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={categoryFilter === category}
+                className={
+                  categoryFilter === category
+                    ? "category-pill active"
+                    : "category-pill"
+                }
+                onClick={() => onCategoryChange(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {toolbarActions && (
+          <div className="toolbar-group">
+            <span className="toolbar-label">Acciones</span>
+            <div className="toolbar-actions-row">{toolbarActions}</div>
+          </div>
+        )}
       </div>
 
       <div className="inventory-layout grid grid-cols-4 gap-6">
@@ -103,34 +146,43 @@ export function InventoryTable({
               No se encontraron insumos con los criterios seleccionados.
             </div>
           ) : (
-            <div className="table-scroll">
-              <table className="inventory-table">
-                <thead>
-                  <tr>
-                    <th>Código</th>
-                    <th>Insumo / Categoría</th>
-                    <th className="num-col">Stock Actual</th>
-                    <th className="num-col">Stock Mínimo</th>
-                    <th className="num-col">Costo Unit.</th>
-                    <th>Estado</th>
-                    <th className="num-col">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {supplies.map((supply) => (
-                    <InventoryRow
-                      key={supply.id}
-                      supply={supply}
-                      isSelected={selectedSupply?.id === supply.id}
-                      canEdit={canEdit}
-                      onSelect={onSelectSupply}
-                      onOpenMovement={onOpenMovement}
-                      onOpenEdit={onOpenEdit}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <div className="table-scroll">
+                <table className="inventory-table">
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Insumo / Categoría</th>
+                      <th className="num-col">Stock Actual</th>
+                      <th className="num-col">Stock Mínimo</th>
+                      <th className="num-col">Costo Unit.</th>
+                      <th>Estado</th>
+                      <th className="num-col">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedSupplies.map((supply) => (
+                      <InventoryRow
+                        key={supply.id}
+                        supply={supply}
+                        isSelected={selectedSupply?.id === supply.id}
+                        canEdit={canEdit}
+                        onSelect={onSelectSupply}
+                        onOpenMovement={onOpenMovement}
+                        onOpenEdit={onOpenEdit}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <Pagination
+                page={page}
+                pageSize={INVENTORY_PAGE_SIZE}
+                totalItems={supplies.length}
+                onPageChange={setPage}
+              />
+            </>
           )}
         </div>
 
@@ -138,8 +190,8 @@ export function InventoryTable({
           {selectedSupply && detailStatus ? (
             <>
               <div className="detail-card-header">
-                <div>
-                  <span className="detail-code font-mono tabular-nums">
+                <div className="min-w-0">
+                  <span className="detail-code tabular-nums">
                     {formatSupplyCode(selectedSupply.id)}
                   </span>
                   <h2 className="detail-title text-[#17233D]">
@@ -155,7 +207,7 @@ export function InventoryTable({
                   <strong>{selectedSupply.categoria}</strong>
                 </div>
                 <div className="detail-meta-row">
-                  <span>Proveedor referencial</span>
+                  <span>Proveedor</span>
                   <strong>
                     {selectedSupply.proveedor ??
                       selectedSupply.proveedor_referencial ??
@@ -163,12 +215,12 @@ export function InventoryTable({
                   </strong>
                 </div>
                 <div className="detail-meta-row">
-                  <span>Unidad de medida</span>
+                  <span>Unidad</span>
                   <strong>{selectedSupply.unidad}</strong>
                 </div>
                 <div className="detail-meta-row">
                   <span>Costo unitario</span>
-                  <strong className="font-mono tabular-nums">
+                  <strong className="tabular-nums">
                     {formatCurrency(selectedSupply.costo_unitario)}
                   </strong>
                 </div>
@@ -178,14 +230,14 @@ export function InventoryTable({
                 <div className="detail-stock-metrics">
                   <div>
                     <span className="metric-label">Stock actual</span>
-                    <strong className="metric-value font-mono tabular-nums text-[#17233D]">
+                    <strong className="metric-value tabular-nums text-[#17233D]">
                       {formatNumber(selectedSupply.stock_actual)}{" "}
                       <small>{selectedSupply.unidad}</small>
                     </strong>
                   </div>
                   <div>
                     <span className="metric-label">Stock mínimo</span>
-                    <strong className="metric-value font-mono tabular-nums text-[#75819A]">
+                    <strong className="metric-value tabular-nums text-[#64748B]">
                       {formatNumber(selectedSupply.stock_minimo)}{" "}
                       <small>{selectedSupply.unidad}</small>
                     </strong>
@@ -195,7 +247,7 @@ export function InventoryTable({
                 <div className="detail-progress-section">
                   <div className="detail-progress-labels">
                     <span>Nivel frente al mínimo</span>
-                    <strong className="font-mono tabular-nums">
+                    <strong className="tabular-nums">
                       {availabilityPercentage}%
                     </strong>
                   </div>
@@ -212,22 +264,52 @@ export function InventoryTable({
                     />
                   </div>
                 </div>
+              </div>
 
-                {stockDeficit > 0 && (
-                  <div
-                    className={
-                      detailStatus === "Crítico"
-                        ? "detail-warning-box critical-box bg-[#FFF0F0] text-[#EF4444]"
-                        : "detail-warning-box warning-box bg-[#FFF8E7] text-[#F59E0B]"
-                    }
-                  >
-                    <strong>Atención de reposición:</strong>{" "}
-                    <span className="font-mono tabular-nums">
-                      {formatNumber(stockDeficit)} {selectedSupply.unidad}
-                    </span>{" "}
-                    por debajo del mínimo
-                  </div>
-                )}
+              <div
+                className={
+                  detailStatus === "Crítico"
+                    ? "preview-diagnostic-box diagnostic-danger"
+                    : detailStatus === "En Riesgo"
+                      ? "preview-diagnostic-box diagnostic-warning"
+                      : "preview-diagnostic-box diagnostic-safe"
+                }
+              >
+                <div className="diagnostic-header">
+                  <strong>
+                    {detailStatus === "Crítico"
+                      ? "Atención: Estado Crítico"
+                      : detailStatus === "En Riesgo"
+                        ? "Aviso: Bajo el mínimo"
+                        : "Nivel de stock saludable"}
+                  </strong>
+                  <StatusBadge status={detailStatus} />
+                </div>
+                <p>
+                  {stockDeficit > 0 ? (
+                    <>
+                      Falta reponer{" "}
+                      <strong className="tabular-nums">
+                        {formatNumber(stockDeficit)} {selectedSupply.unidad}
+                      </strong>{" "}
+                      para llegar al mínimo de{" "}
+                      <span className="tabular-nums">
+                        {formatNumber(selectedSupply.stock_minimo)}{" "}
+                        {selectedSupply.unidad}
+                      </span>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Disponible por encima del mínimo recomendado (
+                      <span className="tabular-nums">
+                        {formatNumber(selectedSupply.stock_minimo)}{" "}
+                        {selectedSupply.unidad}
+                      </span>
+                      ).
+                    </>
+                  )}
+                </p>
               </div>
 
               <div className="detail-card-actions">
@@ -236,7 +318,8 @@ export function InventoryTable({
                   className="btn-secondary w-full"
                   onClick={() => onOpenMovement(selectedSupply)}
                 >
-                  ⇄ Registrar movimiento
+                  <ArrowLeftRight size={17} aria-hidden="true" />
+                  <span>Registrar movimiento</span>
                 </button>
                 {canEdit && (
                   <button
@@ -244,7 +327,8 @@ export function InventoryTable({
                     className="btn-outline-primary"
                     onClick={() => onOpenEdit(selectedSupply)}
                   >
-                    ✎ Editar datos
+                    <Pencil size={16} aria-hidden="true" />
+                    <span>Editar datos</span>
                   </button>
                 )}
               </div>

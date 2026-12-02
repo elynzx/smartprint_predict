@@ -1,17 +1,25 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import { LoadingSpinner } from "../../components/ui/LoadingSpinner";
+import { RoleEnum } from "../../types";
 import { useAuth } from "../auth/hooks/useAuth";
-import { CategoryDistributionChart } from "./components/CategoryDistributionChart";
+import { getPrediction } from "../predictions/services/predictionService";
+import type { PredictionResponse } from "../predictions/types";
 import { KpiGrid } from "./components/KpiGrid";
 import { MainTrendChart } from "./components/MainTrendChart";
 import { PriorityInsumosCard } from "./components/PriorityInsumosCard";
+import { WarehouseHealthCard } from "./components/WarehouseHealthCard";
 import { getDashboardSummary } from "./services/dashboardService";
-import type { DashboardSummary } from "./types";
+import type { DashboardSummary, PrioritySupplyItem } from "./types";
 
 export function DashboardPage() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const isAdmin = user?.rol === RoleEnum.ADMIN;
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [selectedSupplyId, setSelectedSupplyId] = useState<number | null>(null);
+  const [selectedPrediction, setSelectedPrediction] =
+    useState<PredictionResponse | null>(null);
+  const [isLoadingPrediction, setIsLoadingPrediction] =
+    useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
 
@@ -29,6 +37,9 @@ export function DashboardPage() {
       .then((data) => {
         if (isMounted) {
           setSummary(data);
+          setSelectedSupplyId(
+            (current) => current ?? data.insumos_prioritarios[0]?.id ?? null,
+          );
         }
       })
       .catch((err: unknown) => {
@@ -51,26 +62,58 @@ export function DashboardPage() {
     };
   }, [token]);
 
+  const selectedSupply = useMemo<PrioritySupplyItem | null>(() => {
+    if (!summary || summary.insumos_prioritarios.length === 0) return null;
+    return (
+      summary.insumos_prioritarios.find(
+        (item) => item.id === selectedSupplyId,
+      ) ??
+      summary.insumos_prioritarios[0] ??
+      null
+    );
+  }, [summary, selectedSupplyId]);
+
+  useEffect(() => {
+    if (!token || !selectedSupply || !isAdmin) {
+      setSelectedPrediction(null);
+      setIsLoadingPrediction(false);
+      return;
+    }
+
+    let isMounted = true;
+    setIsLoadingPrediction(true);
+
+    getPrediction(selectedSupply.id, 30, token)
+      .then((data) => {
+        if (isMounted) {
+          setSelectedPrediction(data);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setSelectedPrediction(null);
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoadingPrediction(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [token, selectedSupply, isAdmin]);
+
   return (
     <div className="inventory-view">
       <header className="inventory-header">
         <div>
           <h1 className="text-[#17233D]">Resumen del Almacén</h1>
-          <p className="muted text-[#75819A]">
-            Estado actual de materiales y compras prioritarias de la semana.
+          <p className="muted text-[#64748B]">
+            Panorama general del stock y apoyo para decidir qué materiales
+            reponer.
           </p>
-        </div>
-
-        <div className="inventory-actions">
-          <Link to="/app/movements" className="btn-secondary link-btn">
-            ⇄ Registrar movimiento
-          </Link>
-          <Link
-            to="/app/inventory"
-            className="btn-primary bg-[#0F52BA] link-btn"
-          >
-            Ver inventario
-          </Link>
         </div>
       </header>
 
@@ -92,19 +135,31 @@ export function DashboardPage() {
             priorityItems={summary.insumos_prioritarios}
           />
 
-          <div className="dashboard-main-grid">
-            <MainTrendChart
-              data={summary.tendencia_semanal}
-              weeklyPredictionTotal={summary.prediccion_semanal_total}
-              referenceSupply={summary.insumos_prioritarios[0]}
+          <div className="dashboard-workspace-grid">
+            <PriorityInsumosCard
+              items={summary.insumos_prioritarios}
+              selectedSupplyId={selectedSupply?.id ?? null}
+              onSelectSupply={(item) => setSelectedSupplyId(item.id)}
             />
 
-            <CategoryDistributionChart
-              distribution={summary.distribucion_categorias}
-            />
+            <div className="dashboard-charts-column">
+              <MainTrendChart
+                data={summary.tendencia_semanal}
+                weeklyPredictionTotal={summary.prediccion_semanal_total}
+                referenceSupply={selectedSupply}
+                prediction={selectedPrediction}
+                isLoadingPrediction={isLoadingPrediction}
+              />
+
+              <WarehouseHealthCard
+                items={summary.insumos_prioritarios}
+                selectedSupply={selectedSupply}
+                prediction={selectedPrediction}
+                isLoadingPrediction={isLoadingPrediction}
+                canViewPredictions={isAdmin}
+              />
+            </div>
           </div>
-
-          <PriorityInsumosCard items={summary.insumos_prioritarios} />
         </>
       )}
     </div>

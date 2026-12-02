@@ -16,7 +16,7 @@ import type {
 export const EXCEEDED_STOCK_WARNING =
   "Cantidad ingresada supera el stock disponible en taller";
 
-export const DEFAULT_MOVEMENTS_PAGE_LIMIT = 10;
+export const DEFAULT_MOVEMENTS_PAGE_LIMIT = 8;
 
 export function useKardexMovement() {
   const { token } = useAuth();
@@ -29,6 +29,9 @@ export function useKardexMovement() {
   const [movements, setMovements] = useState<MovementHistoryItem[]>([]);
   const [page, setPage] = useState<number>(1);
   const [limit, setLimit] = useState<number>(DEFAULT_MOVEMENTS_PAGE_LIMIT);
+  const [historyTypeFilter, setHistoryTypeFilter] = useState<
+    "" | MovementType
+  >("");
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [isLoadingMovements, setIsLoadingMovements] = useState<boolean>(false);
@@ -74,7 +77,11 @@ export function useKardexMovement() {
   }, []);
 
   const loadPaginatedMovements = useCallback(
-    async (targetPage = page, targetLimit = limit) => {
+    async (
+      targetPage = page,
+      targetLimit = limit,
+      targetTipo = historyTypeFilter,
+    ) => {
       if (!token) {
         setMovements([]);
         setTotalRecords(0);
@@ -88,6 +95,7 @@ export function useKardexMovement() {
         const paginated = await fetchMovements(token, {
           page: targetPage,
           limit: targetLimit,
+          ...(targetTipo ? { tipo: targetTipo } : {}),
         });
         setMovements(paginated.items);
         setTotalRecords(paginated.total);
@@ -100,7 +108,7 @@ export function useKardexMovement() {
         setIsLoadingMovements(false);
       }
     },
-    [token, page, limit],
+    [token, page, limit, historyTypeFilter],
   );
 
   const loadSuppliesCatalog = useCallback(
@@ -149,8 +157,8 @@ export function useKardexMovement() {
   }, [loadSuppliesCatalog]);
 
   useEffect(() => {
-    void loadPaginatedMovements(page, limit);
-  }, [loadPaginatedMovements, page, limit]);
+    void loadPaginatedMovements(page, limit, historyTypeFilter);
+  }, [loadPaginatedMovements, page, limit, historyTypeFilter]);
 
   useEffect(() => {
     if (querySupplyIdParam) {
@@ -311,6 +319,11 @@ export function useKardexMovement() {
     warningMessage: isInvalidSalida ? EXCEEDED_STOCK_WARNING : "",
     setPage,
     setLimit,
+    historyTypeFilter,
+    handleHistoryTypeFilterChange: (nextTipo: "" | MovementType) => {
+      setHistoryTypeFilter(nextTipo);
+      setPage(1);
+    },
     setMovementType,
     setQuantityInput,
     setReason,

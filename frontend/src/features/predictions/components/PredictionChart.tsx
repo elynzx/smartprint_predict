@@ -80,11 +80,11 @@ export function PredictionChart({
   const minValue = Math.max(0, Math.min(...numericValues, 0) * 0.8);
   const range = Math.max(1, maxValue - minValue);
 
-  const chartWidth = 660;
-  const chartHeight = 250;
-  const padLeft = 52;
-  const padRight = 28;
-  const padTop = 24;
+  const chartWidth = 860;
+  const chartHeight = 270;
+  const padLeft = 56;
+  const padRight = 30;
+  const padTop = 26;
   const padBottom = 42;
   const innerWidth = chartWidth - padLeft - padRight;
   const innerHeight = chartHeight - padTop - padBottom;

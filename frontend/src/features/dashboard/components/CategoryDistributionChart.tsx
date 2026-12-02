@@ -13,7 +13,7 @@ export function CategoryDistributionChart({
       ? distribution
       : DEFAULT_CATEGORY_DISTRIBUTION;
 
-  const radius = 58;
+  const radius = 48;
   const circumference = 2 * Math.PI * radius;
   let cumulativePercentage = 0;
 
@@ -33,19 +33,19 @@ export function CategoryDistributionChart({
       <div className="donut-layout">
         <div className="donut-svg-container">
           <svg
-            width="168"
-            height="168"
-            viewBox="0 0 168 168"
+            width="136"
+            height="136"
+            viewBox="0 0 136 136"
             role="img"
             aria-label="Gráfico Donut de distribución por categoría: Papel 38%, Tintas 24%, Planchas 18%, Otros 20%"
           >
             <circle
-              cx="84"
-              cy="84"
+              cx="68"
+              cy="68"
               r={radius}
               fill="transparent"
               stroke="#F4F7FE"
-              strokeWidth="22"
+              strokeWidth="18"
             />
             {items.map((segment) => {
               const strokeDasharray = `${(segment.porcentaje / 100) * circumference} ${circumference}`;
@@ -58,34 +58,34 @@ export function CategoryDistributionChart({
               return (
                 <circle
                   key={segment.categoria}
-                  cx="84"
-                  cy="84"
+                  cx="68"
+                  cy="68"
                   r={radius}
                   fill="transparent"
                   stroke={segment.color}
-                  strokeWidth="22"
+                  strokeWidth="18"
                   strokeDasharray={strokeDasharray}
                   strokeDashoffset={strokeDashoffset}
-                  transform="rotate(-90 84 84)"
+                  transform="rotate(-90 68 68)"
                 />
               );
             })}
             <text
-              x="84"
-              y="80"
+              x="68"
+              y="65"
               textAnchor="middle"
               fill="#17233D"
-              fontSize="19"
+              fontSize="16"
               fontWeight="800"
             >
               100%
             </text>
             <text
-              x="84"
-              y="98"
+              x="68"
+              y="81"
               textAnchor="middle"
               fill="#75819A"
-              fontSize="11"
+              fontSize="10.5"
             >
               Catálogo
             </text>
@@ -102,7 +102,7 @@ export function CategoryDistributionChart({
                 />
                 <span>{item.categoria}</span>
               </span>
-              <strong className="font-mono tabular-nums text-[#17233D]">
+              <strong className="tabular-nums text-[#17233D]">
                 {item.porcentaje}%
               </strong>
             </li>

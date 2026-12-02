@@ -23,34 +23,40 @@ export function AlertFilterBar({
     >
       <button
         type="button"
+        aria-pressed={activeFilter === "all"}
         className={
           activeFilter === "all" ? "category-pill active" : "category-pill"
         }
         onClick={() => onSelectFilter("all")}
       >
-        Todas las alertas ({totalCount})
+        <span>Todas</span>
+        <span className="filter-pill-count">{totalCount}</span>
       </button>
 
       <button
         type="button"
+        aria-pressed={activeFilter === "critico"}
         className={
           activeFilter === "critico" ? "category-pill active" : "category-pill"
         }
         onClick={() => onSelectFilter("critico")}
       >
-        <i className="status-dot dot-critical" /> Crítico (Rojo) (
-        {criticalCount})
+        <i className="status-dot dot-critical" />
+        <span>Crítico (Rojo)</span>
+        <span className="filter-pill-count">{criticalCount}</span>
       </button>
 
       <button
         type="button"
+        aria-pressed={activeFilter === "revision"}
         className={
           activeFilter === "revision" ? "category-pill active" : "category-pill"
         }
         onClick={() => onSelectFilter("revision")}
       >
-        <i className="status-dot dot-warning" /> En Riesgo (Ámbar) (
-        {reviewCount})
+        <i className="status-dot dot-warning" />
+        <span>En Riesgo (Ámbar)</span>
+        <span className="filter-pill-count">{reviewCount}</span>
       </button>
     </div>
   );

@@ -1,25 +1,84 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { formatNumber } from "../../inventory/services/inventoryService";
+import type { PredictionResponse } from "../../predictions/types";
 import { buildEightWeekTrend } from "../services/dashboardService";
 import type { PrioritySupplyItem, WeeklyTrendPoint } from "../types";
 
 export interface MainTrendChartProps {
   data?: WeeklyTrendPoint[];
   weeklyPredictionTotal: number;
-  referenceSupply?: PrioritySupplyItem;
+  referenceSupply?: PrioritySupplyItem | null;
+  prediction?: PredictionResponse | null;
+  isLoadingPrediction?: boolean;
 }
 
 export function MainTrendChart({
   data,
   weeklyPredictionTotal,
   referenceSupply,
+  prediction,
+  isLoadingPrediction = false,
 }: MainTrendChartProps) {
-  const points =
-    data && data.length > 0
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    setHoveredIndex(null);
+  }, [referenceSupply?.id]);
+
+  const points = useMemo<WeeklyTrendPoint[]>(() => {
+    if (
+      prediction &&
+      prediction.tasa_consumo_diaria > 0 &&
+      (prediction.historico_chart_data.length > 0 ||
+        prediction.estimacion_chart_data.length > 0)
+    ) {
+      const merged = new Map<
+        string,
+        { week: string; real: number | null; projected: number | null }
+      >();
+
+      for (const item of prediction.historico_chart_data) {
+        merged.set(item.label, {
+          week: item.label,
+          real: item.historico,
+          projected: item.estimacion,
+        });
+      }
+      for (const item of prediction.estimacion_chart_data) {
+        const existing = merged.get(item.label);
+        if (existing) {
+          existing.projected = item.estimacion;
+        } else {
+          merged.set(item.label, {
+            week: item.label,
+            real: item.historico,
+            projected: item.estimacion,
+          });
+        }
+      }
+
+      const list = Array.from(merged.values());
+      if (list.length > 0) {
+        return list.map((entry) => ({
+          week: entry.week,
+          realConsumption: entry.real,
+          projectedConsumption: entry.projected ?? entry.real ?? 0,
+        }));
+      }
+    }
+
+    if (referenceSupply) {
+      const weeklyBase = Math.max(
+        4,
+        Math.round(Math.max(referenceSupply.stock_minimo, 12) * 0.28),
+      );
+      return buildEightWeekTrend(weeklyBase);
+    }
+
+    return data && data.length > 0
       ? data
       : buildEightWeekTrend(weeklyPredictionTotal);
-
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  }, [prediction, referenceSupply, data, weeklyPredictionTotal]);
 
   const allValues = points.flatMap((point) =>
     point.realConsumption !== null
@@ -30,8 +89,8 @@ export function MainTrendChart({
   const minValue = Math.max(0, Math.min(...allValues) * 0.78);
   const range = Math.max(1, maxValue - minValue);
 
-  const chartWidth = 640;
-  const chartHeight = 230;
+  const chartWidth = 760;
+  const chartHeight = 220;
   const padLeft = 48;
   const padRight = 24;
   const padTop = 22;
@@ -90,18 +149,20 @@ export function MainTrendChart({
   const activePoint =
     hoveredIndex !== null ? points[hoveredIndex] : points[points.length - 1];
 
-  const unitLabel = referenceSupply?.unidad ?? "resmas";
-  const supplyTitle = referenceSupply?.nombre ?? "Papel e insumos principales";
+  const unitLabel = referenceSupply?.unidad ?? "unidades";
+  const supplyTitle = referenceSupply?.nombre ?? "Material seleccionado";
 
   return (
     <section className="dashboard-chart-card bg-white border border-[#E8EDF5] rounded-[12px]">
       <div className="dashboard-card-header">
         <div>
           <h2 className="detail-title text-[#17233D]">
-            Consumo Semanal ({supplyTitle})
+            Consumo: {supplyTitle}
           </h2>
           <small className="muted text-[#75819A]">
-            Uso real frente a lo estimado para las próximas semanas.
+            {isLoadingPrediction
+              ? "Actualizando datos de consumo..."
+              : "Uso histórico frente a lo estimado para el material seleccionado."}
           </small>
         </div>
 
@@ -217,18 +278,18 @@ export function MainTrendChart({
       {activePoint && (
         <div className="trend-summary-bar">
           <span>
-            Semana revisada: <strong>{activePoint.week}</strong>
+            Período: <strong>{activePoint.week}</strong>
           </span>
-          <span className="font-mono tabular-nums">
-            Se usó en taller:{" "}
+          <span className="tabular-nums">
+            Uso real:{" "}
             <strong className="text-[#0F52BA]">
               {activePoint.realConsumption !== null
                 ? `${formatNumber(activePoint.realConsumption)} ${unitLabel}`
-                : "Semana futura"}
+                : "Próximo período"}
             </strong>
           </span>
-          <span className="font-mono tabular-nums">
-            Cantidad prevista:{" "}
+          <span className="tabular-nums">
+            Estimado:{" "}
             <strong className="text-[#00A4E4]">
               {formatNumber(activePoint.projectedConsumption)} {unitLabel}
             </strong>

@@ -1,3 +1,4 @@
+import { Clock, ShoppingCart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import {
@@ -42,9 +43,7 @@ export function AlertCard({ alert }: AlertCardProps) {
     >
       <div className="alert-item-main">
         <div className="alert-item-top">
-          <span className="detail-code font-mono tabular-nums">
-            {alert.codigo}
-          </span>
+          <span className="detail-code tabular-nums">{alert.codigo}</span>
           <span className="availability-meta-chip">{alert.categoria}</span>
           <StatusBadge status={statusBadgeVariant} />
         </div>
@@ -56,29 +55,30 @@ export function AlertCard({ alert }: AlertCardProps) {
           <strong
             className={
               isCritical
-                ? "font-mono tabular-nums text-[#EF4444]"
-                : "font-mono tabular-nums text-[#F59E0B]"
+                ? "tabular-nums text-[#EF4444]"
+                : "tabular-nums text-[#F59E0B]"
             }
           >
             {formatNumber(alert.deficit)} {unitLabel}
           </strong>{" "}
           frente al mínimo de{" "}
-          <strong className="font-mono tabular-nums">
+          <strong className="tabular-nums">
             {formatNumber(alert.stock_minimo)} {unitLabel}
           </strong>{" "}
           (Stock en almacén:{" "}
-          <span className="font-mono tabular-nums">
+          <span className="tabular-nums">
             {formatNumber(alert.stock_actual)} {unitLabel}
           </span>
           ).
         </p>
 
         <div className="alert-meta-row">
-          <span className="alert-depletion-chip font-mono tabular-nums">
-            ⏱ {depletionLabel}
+          <span className="alert-depletion-chip tabular-nums">
+            <Clock size={14} aria-hidden="true" />
+            <span>{depletionLabel}</span>
           </span>
-          <span className="muted text-[#75819A]">
-            Proveedor sugerido: {getReferentialSupplier(alert.categoria)}
+          <span className="muted text-[#64748B]">
+            Proveedor: {getReferentialSupplier(alert.categoria)}
           </span>
         </div>
       </div>
@@ -89,7 +89,8 @@ export function AlertCard({ alert }: AlertCardProps) {
           className="btn-primary bg-[#0F52BA]"
           onClick={handleGenerateReplenishment}
         >
-          Generar Reposición
+          <ShoppingCart size={17} aria-hidden="true" />
+          <span>Generar Reposición</span>
         </button>
       </div>
     </article>

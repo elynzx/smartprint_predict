@@ -1,5 +1,7 @@
+import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LoadingSpinner } from "../../components/ui/LoadingSpinner";
+import { Pagination } from "../../components/ui/Pagination";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { useAuth } from "../auth/hooks/useAuth";
 import {
@@ -12,9 +14,12 @@ import {
 } from "../inventory/services/inventoryService";
 import type { SupplyItem } from "../inventory/types";
 
+const REPORTS_PAGE_SIZE = 7;
+
 export function ReportsPage() {
   const { token } = useAuth();
   const [supplies, setSupplies] = useState<SupplyItem[]>([]);
+  const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
   const [toastMessage, setToastMessage] = useState<string>("");
@@ -67,6 +72,12 @@ export function ReportsPage() {
     0,
   );
 
+  const startIdx = (page - 1) * REPORTS_PAGE_SIZE;
+  const paginatedSupplies = supplies.slice(
+    startIdx,
+    startIdx + REPORTS_PAGE_SIZE,
+  );
+
   return (
     <div className="inventory-view">
       {toastMessage && (
@@ -79,19 +90,34 @@ export function ReportsPage() {
       <header className="inventory-header">
         <div>
           <h1 className="text-[#17233D]">Reporte de Inventario</h1>
-          <p className="muted text-[#75819A]">
-            Valorización actual y descarga para Excel.
+          <p className="muted text-[#64748B]">
+            Valorización actual de existencias y descarga directa para Excel.
           </p>
         </div>
-
-        <button
-          type="button"
-          className="btn-primary bg-[#0F52BA]"
-          onClick={() => void handleDownloadCsv()}
-        >
-          <span aria-hidden="true">↓</span> Descargar Excel (.csv)
-        </button>
       </header>
+
+      <div className="page-toolbar">
+        <div className="toolbar-group">
+          <span className="toolbar-label">Valorización total en almacén</span>
+          <strong className="toolbar-stat-value tabular-nums">
+            {formatCurrency(totalValuation)}
+          </strong>
+        </div>
+
+        <div className="toolbar-group">
+          <span className="toolbar-label">Exportar archivo</span>
+          <div className="toolbar-actions-row">
+            <button
+              type="button"
+              className="btn-primary bg-[#0F52BA]"
+              onClick={() => void handleDownloadCsv()}
+            >
+              <Download size={16} aria-hidden="true" />
+              <span>Descargar Excel (.csv)</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {error && <div className="error">{error}</div>}
 
@@ -106,7 +132,7 @@ export function ReportsPage() {
               </h2>
               <small className="muted">
                 Valor total actual en planta:{" "}
-                <strong className="font-mono tabular-nums text-[#0F52BA]">
+                <strong className="tabular-nums text-[#0F52BA]">
                   {formatCurrency(totalValuation)}
                 </strong>
               </small>
@@ -127,7 +153,7 @@ export function ReportsPage() {
                 </tr>
               </thead>
               <tbody>
-                {supplies.map((supply) => {
+                {paginatedSupplies.map((supply) => {
                   const status = getSupplyStatus(
                     supply.stock_actual,
                     supply.stock_minimo,
@@ -136,7 +162,7 @@ export function ReportsPage() {
 
                   return (
                     <tr key={supply.id} className="inventory-row">
-                      <td className="font-mono tabular-nums code-cell">
+                      <td className="tabular-nums code-cell">
                         {formatSupplyCode(supply.id)}
                       </td>
                       <td>
@@ -144,15 +170,15 @@ export function ReportsPage() {
                           {supply.nombre}
                         </strong>
                       </td>
-                      <td className="text-[#75819A]">{supply.categoria}</td>
-                      <td className="num-col font-mono tabular-nums">
+                      <td className="text-[#64748B]">{supply.categoria}</td>
+                      <td className="num-col tabular-nums">
                         {formatNumber(supply.stock_actual)}{" "}
                         <span className="unit-label">{supply.unidad}</span>
                       </td>
-                      <td className="num-col font-mono tabular-nums">
+                      <td className="num-col tabular-nums">
                         {formatCurrency(supply.costo_unitario)}
                       </td>
-                      <td className="num-col font-mono tabular-nums">
+                      <td className="num-col tabular-nums">
                         <strong>{formatCurrency(lineTotal)}</strong>
                       </td>
                       <td>
@@ -164,6 +190,13 @@ export function ReportsPage() {
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            page={page}
+            pageSize={REPORTS_PAGE_SIZE}
+            totalItems={supplies.length}
+            onPageChange={setPage}
+          />
         </section>
       )}
     </div>

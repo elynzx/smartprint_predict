@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { RoleEnum } from "../../types";
 
@@ -26,17 +26,36 @@ function getDefaultEmailForRole(role: string): string {
   return "usuario@resep.pe";
 }
 
+function resolveSectionLabel(pathname: string): string {
+  if (pathname.includes("/dashboard")) return "Inicio";
+  if (pathname.includes("/inventory") || pathname.includes("/inventario")) {
+    return "Inventario";
+  }
+  if (pathname.includes("/movements") || pathname.includes("/movimientos")) {
+    return "Movimientos";
+  }
+  if (pathname.includes("/alerts") || pathname.includes("/alertas")) {
+    return "Alertas";
+  }
+  if (pathname.includes("/predictions") || pathname.includes("/prediccion")) {
+    return "Predicción de Compras";
+  }
+  if (pathname.includes("/reports") || pathname.includes("/reportes")) {
+    return "Reportes";
+  }
+  if (pathname.includes("/users") || pathname.includes("/usuarios")) {
+    return "Usuarios";
+  }
+  if (pathname.includes("/disponibilidad")) return "Disponibilidad Comercial";
+  return "Panel Operativo";
+}
+
 export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const dropdownContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const formattedDate = new Intl.DateTimeFormat("es-ES", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
 
   useEffect(() => {
     if (!isDropdownOpen) return;
@@ -73,14 +92,19 @@ export function Navbar() {
 
   const userEmail =
     user?.email || (user ? getDefaultEmailForRole(user.rol) : "");
+  const sectionLabel = resolveSectionLabel(location.pathname);
 
   return (
-    <header className="navbar h-[74px] bg-white/80 backdrop-blur-md border-b border-[#E8EDF5]">
-      <div className="search"></div>
+    <header className="navbar bg-white/85 backdrop-blur-md border-b border-[#E8EDF5]">
+      <div className="navbar-context">
+        <span className="navbar-brand-pill">RESEP</span>
+        <span className="navbar-section-sep" aria-hidden="true">
+          /
+        </span>
+        <span className="navbar-section-name">{sectionLabel}</span>
+      </div>
 
       <div className="navbar-right">
-        <span className="today">Hoy, {formattedDate}</span>
-
         {user && (
           <div className="profile-dropdown-wrapper" ref={dropdownContainerRef}>
             <button
@@ -92,7 +116,7 @@ export function Navbar() {
               title="Haga clic aquí para ver su cuenta o salir del sistema"
             >
               <span className="avatar">{getInitials(user.nombre)}</span>
-              <span>
+              <span className="profile-text">
                 <strong>{user.nombre}</strong>
                 <small>{formatRoleLabel(user.rol)}</small>
               </span>

@@ -47,18 +47,28 @@ export function PredictionsPage() {
         <div>
           <h1 className="text-[#17233D]">Planificación de Compras</h1>
           <p className="muted text-[#75819A]">
-            Seleccione un material y el período a consultar.
+            Calcule cuánto material necesitará comprar según el consumo real del
+            taller.
           </p>
         </div>
+      </header>
 
-        <div className="prediction-controls-bar">
+      <div className="page-toolbar">
+        <div className="toolbar-group toolbar-group-grow">
+          <label
+            htmlFor="prediction-supply-select"
+            className="toolbar-label"
+            style={{ margin: 0 }}
+          >
+            Seleccionar material a revisar
+          </label>
           <select
+            id="prediction-supply-select"
             className="movimiento-select prediction-supply-select"
             value={selectedSupply?.id ?? ""}
             onChange={(event) =>
               setSelectedSupplyId(Number(event.target.value))
             }
-            aria-label="Elegir el material que desea revisar"
           >
             {supplies.map((supply) => (
               <option key={supply.id} value={supply.id}>
@@ -67,7 +77,10 @@ export function PredictionsPage() {
               </option>
             ))}
           </select>
+        </div>
 
+        <div className="toolbar-group">
+          <span className="toolbar-label">Calcular compra para el período</span>
           <div
             className="inventory-category-pills"
             role="group"
@@ -77,6 +90,7 @@ export function PredictionsPage() {
               <button
                 key={option.value}
                 type="button"
+                aria-pressed={horizon === option.value}
                 className={
                   horizon === option.value
                     ? "category-pill active"
@@ -89,7 +103,7 @@ export function PredictionsPage() {
             ))}
           </div>
         </div>
-      </header>
+      </div>
 
       {loading ? (
         <LoadingSpinner label="Calculando cuánto material se necesitará comprar, por favor espere..." />

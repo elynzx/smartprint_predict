@@ -1,3 +1,4 @@
+import { Download, Plus, Upload } from "lucide-react";
 import { useState } from "react";
 import { RoleEnum } from "../../types";
 import { useAuth } from "../auth/hooks/useAuth";
@@ -74,34 +75,10 @@ export function InventoryPage() {
       <header className="inventory-header">
         <div>
           <h1 className="text-[#17233D]">Inventario</h1>
-          <p className="muted text-[#75819A]">
-            Seleccione un material para ver su detalle o registrar movimientos.
+          <p className="muted text-[#64748B]">
+            Consulte existencias, filtre por categoría y seleccione un material
+            para ver su detalle.
           </p>
-        </div>
-        <div className="inventory-actions">
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => setIsImportModalOpen(true)}
-          >
-            <span aria-hidden="true">↑</span> Importar Excel
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => void handleExportCsv()}
-          >
-            <span aria-hidden="true">↓</span> Exportar Excel
-          </button>
-          {isAdmin && (
-            <button
-              type="button"
-              className="btn-primary bg-[#0F52BA]"
-              onClick={() => setFormModalMode("create")}
-            >
-              <span aria-hidden="true">+</span> Nuevo insumo
-            </button>
-          )}
         </div>
       </header>
 
@@ -115,6 +92,36 @@ export function InventoryPage() {
         categoryFilter={categoryFilter}
         isLoading={isLoading}
         canEdit={isAdmin}
+        toolbarActions={
+          <>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setIsImportModalOpen(true)}
+            >
+              <Upload size={16} aria-hidden="true" />
+              <span>Importar Excel</span>
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => void handleExportCsv()}
+            >
+              <Download size={16} aria-hidden="true" />
+              <span>Exportar Excel</span>
+            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                className="btn-primary bg-[#0F52BA]"
+                onClick={() => setFormModalMode("create")}
+              >
+                <Plus size={17} aria-hidden="true" />
+                <span>Nuevo insumo</span>
+              </button>
+            )}
+          </>
+        }
         onSearchChange={setSearchQuery}
         onCategoryChange={setCategoryFilter}
         onSelectSupply={setSelectedSupply}

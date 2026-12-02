@@ -1,3 +1,4 @@
+import { ArrowLeftRight, Pencil } from "lucide-react";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import {
   formatCurrency,
@@ -33,26 +34,26 @@ export function InventoryRow({
       }
       onClick={() => onSelect(supply)}
     >
-      <td className="font-mono tabular-nums code-cell">
+      <td className="tabular-nums code-cell">
         {formatSupplyCode(supply.id)}
       </td>
       <td>
         <strong className="insumo-row-name text-[#17233D]">
           {supply.nombre}
         </strong>
-        <small className="insumo-row-meta text-[#75819A]">
+        <small className="insumo-row-meta text-[#64748B]">
           {supply.categoria} · {supply.unidad}
         </small>
       </td>
-      <td className="num-col font-mono tabular-nums">
+      <td className="num-col tabular-nums">
         <strong>{formatNumber(supply.stock_actual)}</strong>{" "}
         <span className="unit-label">{supply.unidad}</span>
       </td>
-      <td className="num-col font-mono tabular-nums text-[#75819A]">
+      <td className="num-col tabular-nums text-[#64748B]">
         {formatNumber(supply.stock_minimo)}{" "}
         <span className="unit-label">{supply.unidad}</span>
       </td>
-      <td className="num-col font-mono tabular-nums">
+      <td className="num-col tabular-nums">
         {formatCurrency(supply.costo_unitario)}
       </td>
       <td>
@@ -66,18 +67,20 @@ export function InventoryRow({
           type="button"
           className="row-action-btn"
           onClick={() => onOpenMovement(supply)}
-          title="Haga clic para anotar una entrada o salida de este material"
+          title="Anotar una entrada o salida de este material"
         >
-          ⇄ Entrada / Salida
+          <ArrowLeftRight size={15} aria-hidden="true" />
+          <span>Mover</span>
         </button>
         {canEdit && (
           <button
             type="button"
             className="row-action-btn"
             onClick={() => onOpenEdit(supply)}
-            title="Haga clic para cambiar el nombre, precio o cantidad mínima"
+            title="Editar los datos de este material"
           >
-            ✎ Editar
+            <Pencil size={15} aria-hidden="true" />
+            <span>Editar</span>
           </button>
         )}
       </td>

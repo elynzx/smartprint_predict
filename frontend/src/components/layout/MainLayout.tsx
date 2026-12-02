@@ -3,7 +3,6 @@ import { Outlet } from "react-router-dom";
 import { fetchActiveAlerts } from "../../api/client";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { RoleEnum } from "../../types";
-import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
 
 export interface MainLayoutProps {
@@ -29,7 +28,6 @@ export function MainLayout({ children }: MainLayoutProps) {
     <div className="shell">
       <Sidebar alertCount={alertCount} />
       <main className="main-content">
-        <Navbar />
         <section className="page-content">{children ?? <Outlet />}</section>
       </main>
     </div>

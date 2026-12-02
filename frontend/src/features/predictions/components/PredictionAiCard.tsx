@@ -56,19 +56,25 @@ export function PredictionAiCard({
       ? "status-dot dot-warning"
       : "status-dot dot-good";
 
-  const noteSemaphoreClass = isHighPriority
-    ? "availability-note note-critical"
+  const diagnosticBoxClass = isHighPriority
+    ? "preview-diagnostic-box diagnostic-danger"
     : isMediumPriority
-      ? "availability-note note-warning"
-      : "availability-note note-good";
+      ? "preview-diagnostic-box diagnostic-warning"
+      : "preview-diagnostic-box diagnostic-safe";
+
+  const diagnosticTitle = isHighPriority
+    ? "Atención: Prioridad Alta"
+    : isMediumPriority
+      ? "Aviso: Programar compra"
+      : "Nivel de stock saludable";
 
   const differenceTextColor = isHighPriority
-    ? "font-mono tabular-nums text-[#EF4444]"
+    ? "tabular-nums text-[#EF4444]"
     : isMediumPriority
-      ? "font-mono tabular-nums text-[#F59E0B]"
+      ? "tabular-nums text-[#F59E0B]"
       : hasDeficit
-        ? "font-mono tabular-nums text-[#F59E0B]"
-        : "font-mono tabular-nums text-[#10B981]";
+        ? "tabular-nums text-[#F59E0B]"
+        : "tabular-nums text-[#10B981]";
 
   return (
     <aside className="prediction-ai-card bg-white border border-[#E8EDF5] rounded-[12px]">
@@ -121,10 +127,11 @@ export function PredictionAiCard({
         </div>
       </div>
 
-      <div className={noteSemaphoreClass}>
-        <span className="availability-note-label">
-          Recomendación (Prioridad {prediction.prioridad})
-        </span>
+      <div className={diagnosticBoxClass}>
+        <div className="diagnostic-header">
+          <strong>{diagnosticTitle}</strong>
+          <StatusBadge status={prediction.prioridad} />
+        </div>
         <p>{recommendationText}</p>
       </div>
 

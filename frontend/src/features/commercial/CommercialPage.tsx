@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/hooks/useAuth";
 import { AvailabilityList } from "./components/AvailabilityList";
@@ -66,55 +67,59 @@ export function CommercialPage() {
         <div>
           <h1 className="text-[#17233D]">Disponibilidad de Materiales</h1>
           <p className="muted text-[#75819A]">
-            Verifique si hay stock antes de confirmar un pedido.
+            Verifique si hay stock antes de confirmar un pedido con el cliente.
           </p>
-        </div>
-
-        <div className="availability-legend">
-          <span className="legend-pill bg-[#E9FBF5] text-[#10B981]">
-            <i className="status-dot dot-good" /> Disponible
-          </span>
-          <span className="legend-pill bg-[#FFF8E7] text-[#F59E0B]">
-            <i className="status-dot dot-warning" /> Stock Limitado
-          </span>
         </div>
       </header>
 
-      <div className="availability-toolbar">
-        <div className="availability-search-box">
-          <svg
-            className="search-icon"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+      <div className="page-toolbar">
+        <div className="toolbar-group toolbar-group-grow">
+          <label
+            htmlFor="commercial-search-input"
+            className="toolbar-label"
+            style={{ margin: 0 }}
           >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input
-            type="search"
-            className="availability-search-input"
-            placeholder="Buscar insumo por nombre o categoría (ej. Papel couché, Tintas, Planchas)..."
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Buscar insumo"
-          />
-          {query && (
-            <button
-              type="button"
-              className="availability-clear-btn"
-              onClick={() => setQuery("")}
-              title="Limpiar búsqueda"
-            >
-              Limpiar
-            </button>
-          )}
+            Buscar material disponible
+          </label>
+          <div className="availability-search-box">
+            <div className="inventory-search-wrapper">
+              <Search
+                size={17}
+                className="search-input-icon"
+                aria-hidden="true"
+              />
+              <input
+                id="commercial-search-input"
+                type="search"
+                className="availability-search-input with-left-icon"
+                placeholder="Escriba nombre o categoría (ej. Papel couché, Tintas, Planchas)..."
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+            {query && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setQuery("")}
+                title="Limpiar búsqueda"
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="toolbar-group">
+          <span className="toolbar-label">Referencia de estados</span>
+          <div className="availability-legend">
+            <span className="legend-pill bg-[#E9FBF5] text-[#10B981]">
+              <i className="status-dot dot-good" /> Disponible
+            </span>
+            <span className="legend-pill bg-[#FFF8E7] text-[#F59E0B]">
+              <i className="status-dot dot-warning" /> Stock Limitado
+            </span>
+          </div>
         </div>
       </div>
 

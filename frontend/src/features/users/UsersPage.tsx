@@ -1,3 +1,4 @@
+import { UserPlus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../auth/hooks/useAuth";
 import { UserFormModal } from "./components/UserFormModal";
@@ -95,23 +96,36 @@ export function UsersPage() {
         <div>
           <h1 className="text-[#17233D]">Usuarios del Sistema</h1>
           <p className="muted text-[#75819A]">
-            Administre cuentas y permisos del personal.
+            Administre las cuentas, cargos y permisos de acceso del personal.
           </p>
         </div>
-
-        <div className="inventory-actions">
-          <button
-            type="button"
-            className="btn-primary bg-[#0F52BA]"
-            onClick={() => {
-              setSelectedUser(null);
-              setModalMode("create");
-            }}
-          >
-            <span aria-hidden="true">+</span> Nuevo usuario
-          </button>
-        </div>
       </header>
+
+      <div className="page-toolbar">
+        <div className="toolbar-group">
+          <span className="toolbar-label">Personal registrado</span>
+          <strong className="toolbar-stat-value tabular-nums">
+            {users.length} {users.length === 1 ? "cuenta" : "cuentas"}
+          </strong>
+        </div>
+
+        <div className="toolbar-group">
+          <span className="toolbar-label">Gestión de accesos</span>
+          <div className="toolbar-actions-row">
+            <button
+              type="button"
+              className="btn-primary bg-[#0F52BA]"
+              onClick={() => {
+                setSelectedUser(null);
+                setModalMode("create");
+              }}
+            >
+              <UserPlus size={17} aria-hidden="true" />
+              <span>Nuevo usuario</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {error && <div className="error">{error}</div>}
 
